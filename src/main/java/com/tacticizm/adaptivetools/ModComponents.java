@@ -49,6 +49,10 @@ public final class ModComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<FrozenStack>> FIELD_CHARGE = COMPONENTS.register("field_charge",
             () -> component(builder -> builder.persistent(FrozenStack.CODEC).networkSynchronized(FrozenStack.STREAM_CODEC)));
 
+    /** Pickaxe void-filter slots. Absent means the filter is empty. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<VoidFilter>> VOID_FILTER = COMPONENTS.register("void_filter",
+            () -> component(builder -> builder.persistent(VoidFilter.CODEC).networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(VoidFilter.CODEC))));
+
     /** Furnace burn ticks left on a field generator. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> FIELD_BURN = COMPONENTS.register("field_burn",
             () -> component(builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT)));

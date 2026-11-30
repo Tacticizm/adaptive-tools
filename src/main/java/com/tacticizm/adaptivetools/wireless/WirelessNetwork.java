@@ -21,7 +21,10 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
  * transmitter on that channel with a Cross-dimension module. Item and fluid moves do not spend FE.
  */
 public final class WirelessNetwork {
-    public static final int FE_PER_TICK = 1_000;
+    /** Provisional gate speeds: tempered, resonant, embersteel, flux, ender. */
+    public static final int[] GATE_SPEED = {1_000, 10_000, 50_000, 250_000, 1_000_000};
+    /** The single gate block uses the embersteel rate until tiered gates exist. */
+    public static final int FE_PER_TICK = GATE_SPEED[2];
     public static final int ITEMS_PER_TICK = 1;
     public static final int MB_PER_TICK = 1_000;
 
@@ -36,6 +39,7 @@ public final class WirelessNetwork {
         for (ReceiverBlockEntity receiver : WirelessDevices.RECEIVERS) {
             receiver.beginTick();
         }
+        sweepIntoChannels(server);
         movePower(server);
         moveItems();
         moveFluids();
@@ -43,6 +47,35 @@ public final class WirelessNetwork {
         for (ReceiverBlockEntity receiver : WirelessDevices.RECEIVERS) {
             receiver.endTick();
         }
+    }
+
+    /** Transmitters are the channel's storage. Their local buffer is poured into the saved channel. */
+    private static void sweepIntoChannels(MinecraftServer server) {
+        for (TransmitterBlockEntity transmitter : WirelessDevices.TRANSMITTERS) {
+            if (!(transmitter.getLevel() instanceof ServerLevel level) || transmitter.channelId() == null || transmitter.energy() <= 0) {
+                continue;
+            }
+            WirelessChannel channel = ChannelDirectory.get(level).get(transmitter.channelId());
+            if (channel == null || channel.kind != ChannelKind.POWER) {
+                continue;
+            }
+            long room = Math.max(0L, channelCapacity(channel) - channel.energy);
+            int moved = transmitter.drain((int) Math.min(room, transmitter.energy()));
+            if (moved > 0) {
+                channel.energy += moved;
+                ChannelDirectory.get(level).storeEnergy(channel, channel.energy);
+            }
+        }
+    }
+
+    private static long channelCapacity(WirelessChannel channel) {
+        int count = 0;
+        for (TransmitterBlockEntity transmitter : WirelessDevices.TRANSMITTERS) {
+            if (channel.id.equals(transmitter.channelId()) && !transmitter.isRemoved()) {
+                count++;
+            }
+        }
+        return (long) Math.max(1, count) * TransmitterBlockEntity.BASE_CAPACITY;
     }
 
     private static void movePower(MinecraftServer server) {
@@ -54,28 +87,61 @@ public final class WirelessNetwork {
             if (channel == null || !channel.allows(receiver.owner())) {
                 continue;
             }
+            if (!loadedTransmitter(channel, level)) {
+                continue;
+            }
             EnergyHandler machine = level.getCapability(Capabilities.Energy.BLOCK, receiver.getBlockPos().relative(receiver.facing()), receiver.facing().getOpposite());
             if (machine == null) {
                 continue;
             }
-            int want = FE_PER_TICK;
-            for (TransmitterBlockEntity transmitter : WirelessDevices.TRANSMITTERS) {
-                if (want <= 0) {
-                    break;
-                }
-                if (!receiver.channelId().equals(transmitter.channelId()) || !(transmitter.getLevel() instanceof ServerLevel from)) {
-                    continue;
-                }
-                if (!channel.allows(transmitter.owner()) || !crossOk(from, level, channel)) {
-                    continue;
-                }
-                int room = FE_PER_TICK - transmitter.sentThisTick;
-                int moved = EnergyMove.move(transmitter.energyHandler, machine, Math.min(want, room));
-                transmitter.sentThisTick += moved;
-                receiver.markMoved(moved);
-                want -= moved;
+            boolean pull = receiver.powerMode() == ReceiverBlockEntity.PowerMode.IN
+                    || (receiver.powerMode() == ReceiverBlockEntity.PowerMode.AUTO && machineFuller(machine, channel));
+            int moved = pull ? pullInto(channel, machine, level) : pushOut(channel, machine);
+            if (moved > 0) {
+                ChannelDirectory.get(level).storeEnergy(channel, channel.energy);
+            }
+            receiver.markMoved(moved);
+        }
+    }
+
+    private static boolean loadedTransmitter(WirelessChannel channel, ServerLevel level) {
+        for (TransmitterBlockEntity transmitter : WirelessDevices.TRANSMITTERS) {
+            if (channel.id.equals(transmitter.channelId()) && transmitter.getLevel() instanceof ServerLevel from && crossOk(from, level, channel)) {
+                return true;
             }
         }
+        return false;
+    }
+
+    private static boolean machineFuller(EnergyHandler machine, WirelessChannel channel) {
+        long cap = machine.getCapacityAsLong();
+        double machineRatio = cap <= 0 ? 0 : machine.getAmountAsLong() / (double) cap;
+        double channelRatio = channelCapacity(channel) <= 0 ? 0 : channel.energy / (double) channelCapacity(channel);
+        return machineRatio > channelRatio;
+    }
+
+    private static int pushOut(WirelessChannel channel, EnergyHandler machine) {
+        int want = (int) Math.min(FE_PER_TICK, channel.energy);
+        if (want <= 0) {
+            return 0;
+        }
+        int moved = EnergyMove.move(new Pocket(want), machine, want);
+        channel.energy -= moved;
+        channel.outThisTick += moved;
+        return moved;
+    }
+
+    private static int pullInto(WirelessChannel channel, EnergyHandler machine, ServerLevel level) {
+        long room = Math.max(0L, channelCapacity(channel) - channel.energy);
+        int want = (int) Math.min(FE_PER_TICK, room);
+        if (want <= 0) {
+            return 0;
+        }
+        int moved = EnergyMove.move(machine, Pocket.sink(want), want);
+        channel.energy += moved;
+        channel.inThisTick += moved;
+        ChannelDirectory.get(level).storeEnergy(channel, channel.energy);
+        return moved;
     }
 
     private static void moveItems() {
@@ -170,19 +236,13 @@ public final class WirelessNetwork {
                 }
                 ItemStack charging = player.getInventory().getItem(target);
                 EnergyHandler item = EnergyMove.item(charging);
-                int want = FE_PER_TICK;
-                for (TransmitterBlockEntity transmitter : WirelessDevices.TRANSMITTERS) {
-                    if (want <= 0 || !id.equals(transmitter.channelId()) || !(transmitter.getLevel() instanceof ServerLevel from)) {
-                        continue;
-                    }
-                    if (!channel.allows(transmitter.owner()) || !crossOk(from, level, channel)) {
-                        continue;
-                    }
-                    int room = FE_PER_TICK - transmitter.sentThisTick;
-                    int moved = EnergyMove.move(transmitter.energyHandler, item, Math.min(want, room));
-                    transmitter.sentThisTick += moved;
-                    want -= moved;
+                if (!loadedTransmitter(channel, level)) {
+                    continue;
                 }
+                int want = (int) Math.min(1_000, channel.energy);
+                int moved = EnergyMove.move(new Pocket(want), item, want);
+                channel.energy -= moved;
+                channel.outThisTick += moved;
             }
         }
     }
@@ -284,6 +344,51 @@ public final class WirelessNetwork {
             }
         }
         return 0;
+    }
+
+    /** A counted pile of FE used to move energy into or out of a channel. */
+    private static final class Pocket implements EnergyHandler {
+        private int stored;
+        private final int capacity;
+
+        private Pocket(int stored) {
+            this.stored = stored;
+            this.capacity = stored;
+        }
+
+        private static Pocket sink(int room) {
+            Pocket pocket = new Pocket(0);
+            return new Pocket(0, room);
+        }
+
+        private Pocket(int stored, int capacity) {
+            this.stored = stored;
+            this.capacity = capacity;
+        }
+
+        @Override
+        public long getAmountAsLong() {
+            return stored;
+        }
+
+        @Override
+        public long getCapacityAsLong() {
+            return capacity;
+        }
+
+        @Override
+        public int insert(int amount, net.neoforged.neoforge.transfer.transaction.TransactionContext transaction) {
+            int moved = Math.min(amount, capacity - stored);
+            stored += moved;
+            return moved;
+        }
+
+        @Override
+        public int extract(int amount, net.neoforged.neoforge.transfer.transaction.TransactionContext transaction) {
+            int moved = Math.min(amount, stored);
+            stored -= moved;
+            return moved;
+        }
     }
 
 }

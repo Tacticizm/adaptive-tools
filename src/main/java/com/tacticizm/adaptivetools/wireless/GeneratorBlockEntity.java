@@ -31,6 +31,7 @@ public class GeneratorBlockEntity extends BlockEntity implements MenuProvider, M
     private int energy;
     private int burnTime;
     private int burnTotal;
+    private boolean darkUi = true;
     private int outputBudget = FE_PER_TICK;
     public final EnergyHandler energyHandler = new EnergyHandler() {
         @Override
@@ -71,6 +72,19 @@ public class GeneratorBlockEntity extends BlockEntity implements MenuProvider, M
 
     public int burnTime() {
         return burnTime;
+    }
+
+    public int burnTotal() {
+        return burnTotal;
+    }
+
+    public boolean darkUi() {
+        return darkUi;
+    }
+
+    public void toggleTheme() {
+        darkUi = !darkUi;
+        setChanged();
     }
 
     /** Test setup. Clears the fuel slot so a later tick cannot start a new burn. */
@@ -132,6 +146,7 @@ public class GeneratorBlockEntity extends BlockEntity implements MenuProvider, M
         super.saveAdditional(output);
         output.putInt("energy", energy);
         output.putInt("burn", burnTime);
+        output.putBoolean("dark_ui", darkUi);
         output.putInt("burn_total", burnTotal);
         output.store("fuel", ItemStack.CODEC, fuel.getItem(0));
     }
@@ -141,6 +156,7 @@ public class GeneratorBlockEntity extends BlockEntity implements MenuProvider, M
         super.loadAdditional(input);
         energy = input.getIntOr("energy", 0);
         burnTime = input.getIntOr("burn", 0);
+        darkUi = input.getBooleanOr("dark_ui", true);
         burnTotal = input.getIntOr("burn_total", 0);
         fuel.setItem(0, input.read("fuel", ItemStack.CODEC).orElse(ItemStack.EMPTY));
     }

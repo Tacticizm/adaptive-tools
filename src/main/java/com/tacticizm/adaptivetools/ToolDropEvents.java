@@ -1,5 +1,8 @@
 package com.tacticizm.adaptivetools;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -17,6 +20,20 @@ public final class ToolDropEvents {
         ItemStack tool = event.getTool();
         if (tool.getItem() instanceof AdaptiveHoeItem) {
             event.setDroppedExperience(0);
+        }
+        if (tool.getItem() instanceof AdaptivePickaxeItem pick && event.getLevel() instanceof ServerLevel) {
+            List<ItemStack> incoming = new ArrayList<>();
+            for (ItemEntity entity : event.getDrops()) {
+                incoming.add(entity.getItem());
+            }
+            List<ItemStack> kept = VoidFilter.absorb(tool, pick.tier(), incoming);
+            event.getDrops().clear();
+            double x = event.getPos().getX() + 0.5;
+            double y = event.getPos().getY() + 0.5;
+            double z = event.getPos().getZ() + 0.5;
+            for (ItemStack keptStack : kept) {
+                event.getDrops().add(new ItemEntity((ServerLevel) event.getLevel(), x, y, z, keptStack));
+            }
         }
         if (!(tool.getItem() instanceof AdaptiveAxeItem axe) || !axe.tier().canCharcoal()) {
             return;

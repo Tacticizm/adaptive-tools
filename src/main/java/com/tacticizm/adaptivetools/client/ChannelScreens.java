@@ -40,9 +40,15 @@ public final class ChannelScreens {
             if (rows[i].isEmpty()) {
                 continue;
             }
-            String[] parts = rows[i].split("\\|", 4);
-            if (parts.length == 4) {
-                parsed.add(new Line(parts[0], parts[1], parts[2], ChannelKind.byOrdinal(Integer.parseInt(parts[3]))));
+            String[] parts = rows[i].split("\\|", -1);
+            if (parts.length >= 4) {
+                long energy = parts.length > 4 ? Long.parseLong(parts[4]) : 0;
+                long max = parts.length > 5 ? Long.parseLong(parts[5]) : 0;
+                int inbound = parts.length > 6 ? Integer.parseInt(parts[6]) : 0;
+                int outbound = parts.length > 7 ? Integer.parseInt(parts[7]) : 0;
+                int gates = parts.length > 8 ? Integer.parseInt(parts[8]) : 0;
+                boolean open = parts.length > 9 && "1".equals(parts[9]);
+                parsed.add(new Line(parts[0], parts[1], parts[2], ChannelKind.byOrdinal(Integer.parseInt(parts[3])), energy, max, inbound, outbound, gates, open));
             }
         }
         lines = parsed;
@@ -52,12 +58,11 @@ public final class ChannelScreens {
         }
     }
 
-    public record Line(String id, String name, String owner, ChannelKind kind) {}
+    public record Line(String id, String name, String owner, ChannelKind kind, long energy, long max, int inbound, int outbound, int gates, boolean open) {}
 
     public static final class ChannelListScreen extends Screen {
-        private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("adaptivetools", "textures/gui/container/wireless_energy_transmitter_channels.png");
         private int selected;
-        private EditBox name;
+        private int scroll;
         private boolean confirmDelete;
 
         public ChannelListScreen() {
@@ -66,15 +71,16 @@ public final class ChannelScreens {
 
         @Override
         protected void init() {
-            int left = (this.width - 256) / 2;
-            int top = (this.height - 176) / 2;
-            addRenderableWidget(Button.builder(Component.literal("Select"), button -> select()).bounds(left + 8, top + 134, 70, 16).build());
-            addRenderableWidget(Button.builder(Component.literal(confirmDelete ? "Confirm" : "Delete"), button -> delete()).bounds(left + 82, top + 134, 70, 16).build());
-            addRenderableWidget(Button.builder(Component.literal("Create"), button -> this.minecraft.setScreen(new CreateChannelScreen())).bounds(left + 156, top + 134, 92, 16).build());
-            name = new EditBox(this.font, left + 8, top + 154, 120, 14, Component.literal("Player"));
-            addRenderableWidget(name);
-            addRenderableWidget(Button.builder(Component.literal("Permit"), button -> permit(false)).bounds(left + 132, top + 152, 56, 16).build());
-            addRenderableWidget(Button.builder(Component.literal("Revoke"), button -> permit(true)).bounds(left + 192, top + 152, 56, 16).build());
+            int left = (this.width - 176) / 2;
+            int top = (this.height - 182) / 2;
+            addRenderableWidget(Button.builder(Component.literal(confirmDelete ? "Confirm" : "Select"), button -> {
+                if (confirmDelete) {
+                    delete();
+                } else {
+                    select();
+                }
+            }).bounds(left + 7, top + 155, 80, 20).build());
+            addRenderableWidget(Button.builder(Component.literal("Create"), button -> this.minecraft.setScreen(new CreateChannelScreen())).bounds(left + 89, top + 155, 80, 20).build());
         }
 
         private void select() {
@@ -100,45 +106,61 @@ public final class ChannelScreens {
             onClose();
         }
 
-        private void permit(boolean revoke) {
-            if (lines.isEmpty() || name.getValue().isBlank()) {
-                return;
-            }
-            Line line = lines.get(Math.min(selected, lines.size() - 1));
-            ClientPacketDistributor.sendToServer(new WirelessMessages.PermitPayload(line.id, name.getValue().trim(), revoke));
-        }
-
         @Override
         public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubled) {
-            int left = (this.width - 256) / 2;
-            int top = (this.height - 176) / 2;
-            double mouseX = event.x();
-            double mouseY = event.y();
-            if (mouseX >= left + 9 && mouseX <= left + 235 && mouseY >= top + 60 && mouseY <= top + 120) {
-                selected = (int) ((mouseY - (top + 60)) / 12);
+            int left = (this.width - 176) / 2;
+            int top = (this.height - 182) / 2;
+            if (event.x() >= left + 160 && event.x() < left + 172 && event.y() >= top + 4 && event.y() < top + 16) {
+                GuiTheme.toggle();
+                return true;
+            }
+            if (event.x() >= left + 8 && event.x() <= left + 152 && event.y() >= top + 18 && event.y() < top + 150) {
+                int row = (int) ((event.y() - (top + 18)) / 22);
+                selected = scroll + row;
                 return true;
             }
             return super.mouseClicked(event, doubled);
         }
 
         @Override
+        public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+            int max = Math.max(0, lines.size() - 6);
+            scroll = (int) Math.max(0, Math.min(max, scroll - scrollY));
+            return true;
+        }
+
+        @Override
         public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            int left = (this.width - 256) / 2;
-            int top = (this.height - 176) / 2;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, left, top, 0.0F, 0.0F, 256, 176, 256, 256);
-            graphics.text(this.font, Component.literal("Channels"), left + 8, top + 6, 0xFFE8E8E8, false);
-            graphics.text(this.font, Component.literal("Name"), left + 11, top + 48, 0xFFD0C8A8, false);
-            graphics.text(this.font, Component.literal("Owner"), left + 150, top + 48, 0xFFD0C8A8, false);
-            for (int i = 0; i < Math.min(5, lines.size()); i++) {
-                Line line = lines.get(i);
-                int y = top + 62 + i * 12;
-                int color = i == selected ? 0xFFFFFFA0 : 0xFFE8E8E8;
-                graphics.text(this.font, Component.literal(line.kind.name().charAt(0) + " " + line.name), left + 12, y, color, false);
-                graphics.text(this.font, Component.literal(line.owner), left + 150, y, color, false);
+            int left = (this.width - 176) / 2;
+            int top = (this.height - 182) / 2;
+            Identifier texture = GuiTheme.container("wireless_energy_transmitter_channels");
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, left, top, 0.0F, 0.0F, 176, 182, 256, 256);
+            int color = GuiTheme.text();
+            graphics.text(this.font, Component.literal("Channels"), left + 8, top + 6, color, false);
+            int hover = -1;
+            if (mouseX >= left + 8 && mouseX <= left + 152 && mouseY >= top + 18 && mouseY < top + 150) {
+                hover = (int) ((mouseY - (top + 18)) / 22);
             }
-            if (confirmDelete && !lines.isEmpty()) {
-                graphics.text(this.font, Component.literal("Confirm deletes the channel"), left + 8, top + 36, 0xFFFFC0A0, false);
+            for (int i = 0; i < 6; i++) {
+                int index = scroll + i;
+                if (index >= lines.size()) {
+                    break;
+                }
+                Line line = lines.get(index);
+                int rowU = index == selected ? 228 : i == hover ? 206 : 184;
+                graphics.blit(RenderPipelines.GUI_TEXTURED, texture, left + 8, top + 18 + i * 22, 0, rowU, 144, 22, 256, 256);
+                graphics.blit(RenderPipelines.GUI_TEXTURED, texture, left + 13, top + 31 + i * 22, 176, 20, 60, 6, 256, 256);
+                int fill = line.max <= 0 ? 0 : (int) Math.min(58, 58 * line.energy / line.max);
+                if (fill > 0) {
+                    graphics.blit(RenderPipelines.GUI_TEXTURED, texture, left + 14, top + 32 + i * 22, 176, 28, fill, 4, 256, 256);
+                }
+                graphics.text(this.font, Component.literal(line.name), left + 13, top + 21 + i * 22, color, false);
+                String status = com.tacticizm.adaptivetools.EnergyText.compact(line.energy) + "/" + com.tacticizm.adaptivetools.EnergyText.compact(line.max)
+                        + "  " + line.gates + "  " + (line.open ? "Public" : "Private");
+                graphics.text(this.font, Component.literal(status), left + 78, top + 30 + i * 22, color, false);
             }
+            Identifier widgets = GuiTheme.gui("widgets");
+            graphics.blit(RenderPipelines.GUI_TEXTURED, widgets, left + 160, top + 4, GuiTheme.dark() ? 12 : 0, 0, 12, 12, 256, 256);
             for (var renderable : this.renderables) {
                 renderable.extractRenderState(graphics, mouseX, mouseY, partialTick);
             }
@@ -151,9 +173,9 @@ public final class ChannelScreens {
     }
 
     public static final class CreateChannelScreen extends Screen {
-        private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("adaptivetools", "textures/gui/container/wireless_energy_transmitter_create_channel.png");
         private EditBox name;
         private ChannelKind kind = ChannelKind.POWER;
+        private boolean open;
 
         public CreateChannelScreen() {
             super(Component.literal("Create Channel"));
@@ -161,30 +183,46 @@ public final class ChannelScreens {
 
         @Override
         protected void init() {
-            int left = (this.width - 256) / 2;
-            int top = (this.height - 120) / 2;
-            name = new EditBox(this.font, left + 12, top + 38, 220, 12, Component.literal("Name"));
+            int left = (this.width - 176) / 2;
+            int top = (this.height - 98) / 2;
+            name = new EditBox(this.font, left + 8, top + 19, 160, 14, Component.literal("Name"));
             name.setMaxLength(32);
+            name.setTextColor(GuiTheme.text());
             addRenderableWidget(name);
-            addRenderableWidget(Button.builder(Component.literal(kind.name()), button -> {
-                kind = ChannelKind.byOrdinal(kind.ordinal() + 1);
-                button.setMessage(Component.literal(kind.name()));
-            }).bounds(left + 8, top + 70, 80, 16).build());
             addRenderableWidget(Button.builder(Component.literal("Create"), button -> {
-                ClientPacketDistributor.sendToServer(new WirelessMessages.CreateChannelPayload(name.getValue(), kind.ordinal(), pos, carried));
+                ClientPacketDistributor.sendToServer(new WirelessMessages.CreateChannelPayload(name.getValue(), kind.ordinal(), pos, carried, open));
                 onClose();
-            }).bounds(left + 8, top + 96, 116, 16).build());
-            addRenderableWidget(Button.builder(Component.literal("Cancel"), button -> onClose()).bounds(left + 132, top + 96, 116, 16).build());
+            }).bounds(left + 7, top + 70, 78, 20).build());
+            addRenderableWidget(Button.builder(Component.literal("Cancel"), button -> onClose()).bounds(left + 91, top + 70, 78, 20).build());
+        }
+
+        @Override
+        public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubled) {
+            int left = (this.width - 176) / 2;
+            int top = (this.height - 98) / 2;
+            if (event.x() >= left + 7 && event.x() < left + 27 && event.y() >= top + 40 && event.y() < top + 60) {
+                open = !open;
+                return true;
+            }
+            if (event.x() >= left + 160 && event.x() < left + 172 && event.y() >= top + 4 && event.y() < top + 16) {
+                GuiTheme.toggle();
+                return true;
+            }
+            return super.mouseClicked(event, doubled);
         }
 
         @Override
         public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            int left = (this.width - 256) / 2;
-            int top = (this.height - 120) / 2;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, left, top, 0.0F, 0.0F, 256, 120, 256, 256);
-            graphics.text(this.font, Component.literal("Create Channel"), left + 8, top + 6, 0xFFE8E8E8, false);
-            graphics.text(this.font, Component.literal("Name"), left + 8, top + 22, 0xFFD0C8A8, false);
-            graphics.text(this.font, Component.literal("You own this channel"), left + 8, top + 56, 0xFFD0C8A8, false);
+            int left = (this.width - 176) / 2;
+            int top = (this.height - 98) / 2;
+            Identifier texture = GuiTheme.container("wireless_energy_transmitter_create_channel");
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, left, top, 0.0F, 0.0F, 176, 98, 256, 256);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, left + 7, top + 40, 176, open ? 22 : 0, 20, 20, 256, 256);
+            int color = GuiTheme.text();
+            graphics.text(this.font, Component.literal("Create Channel"), left + 8, top + 6, color, false);
+            graphics.text(this.font, Component.literal(open ? "Public" : "Private"), left + 32, top + 46, color, false);
+            Identifier widgets = GuiTheme.gui("widgets");
+            graphics.blit(RenderPipelines.GUI_TEXTURED, widgets, left + 160, top + 4, GuiTheme.dark() ? 12 : 0, 0, 12, 12, 256, 256);
             for (var renderable : this.renderables) {
                 renderable.extractRenderState(graphics, mouseX, mouseY, partialTick);
             }

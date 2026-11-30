@@ -33,6 +33,7 @@ public class TransmitterBlockEntity extends BlockEntity implements MenuProvider,
     public final SimpleContainer modules = new SimpleContainer(2);
     private int energy;
     private UUID channelId;
+    private boolean darkUi = true;
     private UUID owner = new UUID(0, 0);
     private boolean allowRemoval;
     public int sentThisTick;
@@ -81,8 +82,17 @@ public class TransmitterBlockEntity extends BlockEntity implements MenuProvider,
         return energy;
     }
 
+    public int drain(int amount) {
+        int moved = Math.min(Math.max(0, amount), energy);
+        energy -= moved;
+        if (moved > 0) {
+            setChanged();
+        }
+        return moved;
+    }
+
     public int capacity() {
-        return BASE_CAPACITY + capacityModules() * MODULE_CAPACITY;
+        return BASE_CAPACITY;
     }
 
     public int capacityModules() {
@@ -112,6 +122,15 @@ public class TransmitterBlockEntity extends BlockEntity implements MenuProvider,
 
     public void assign(UUID channel) {
         this.channelId = channel;
+        setChanged();
+    }
+
+    public boolean darkUi() {
+        return darkUi;
+    }
+
+    public void toggleTheme() {
+        darkUi = !darkUi;
         setChanged();
     }
 
@@ -178,6 +197,7 @@ public class TransmitterBlockEntity extends BlockEntity implements MenuProvider,
         if (channelId != null) {
             output.putString("channel", channelId.toString());
         }
+        output.putBoolean("dark_ui", darkUi);
         output.putString("owner", owner.toString());
         output.store("capacity", ItemStack.CODEC, modules.getItem(0));
         output.store("cross", ItemStack.CODEC, modules.getItem(1));
@@ -188,6 +208,7 @@ public class TransmitterBlockEntity extends BlockEntity implements MenuProvider,
         super.loadAdditional(input);
         energy = input.getIntOr("energy", 0);
         channelId = input.getString("channel").map(UUID::fromString).orElse(null);
+        darkUi = input.getBooleanOr("dark_ui", true);
         owner = input.getString("owner").map(UUID::fromString).orElse(new UUID(0, 0));
         modules.setItem(0, input.read("capacity", ItemStack.CODEC).orElse(ItemStack.EMPTY));
         modules.setItem(1, input.read("cross", ItemStack.CODEC).orElse(ItemStack.EMPTY));

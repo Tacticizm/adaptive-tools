@@ -36,9 +36,8 @@ import com.tacticizm.adaptivetools.ToolXp;
  * limit where the spec has one. Abilities a tier cannot learn are not shown. Points buy them.
  */
 public class ToolSettingsScreen extends Screen {
-    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("adaptivetools", "textures/gui/tool_settings.png");
-    private static final int IMAGE_WIDTH = 256;
-    private static final int IMAGE_HEIGHT = 256;
+    private static final int IMAGE_WIDTH = 176;
+    private static final int IMAGE_HEIGHT = 210;
     private static final int[] SIZES = {1, 3, 5, 7};
     /** Dark content panel on tool_settings.png, in texture pixels. */
     private static final int PANEL_LEFT = 12;
@@ -107,7 +106,7 @@ public class ToolSettingsScreen extends Screen {
     private void done(int left, int top) {
         // Below the three right-hand panels, clear of the main panel.
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> onClose())
-                .bounds(left + 176, top + 136, 70, 16)
+                .bounds(left + 115, top + 116, 54, 10)
                 .build());
     }
 
@@ -125,7 +124,7 @@ public class ToolSettingsScreen extends Screen {
     }
 
     private void enchant(int left, int top, int index, String label, Runnable action) {
-        place(left + 8, top + CHECK_Y[index] - 4, 156, label, action);
+        place(left + 8, top + 18 + index * 14, 96, label, action);
     }
 
     private void act(int action) {
@@ -391,9 +390,16 @@ public class ToolSettingsScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         int left = (this.width - IMAGE_WIDTH) / 2;
         int top = (this.height - IMAGE_HEIGHT) / 2;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, left, top, 0.0F, 0.0F, IMAGE_WIDTH, IMAGE_HEIGHT, 256, 256);
+        Identifier texture = GuiTheme.gui("tool_settings");
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, left, top, 0.0F, 0.0F, IMAGE_WIDTH, IMAGE_HEIGHT, 256, 256);
         ItemStack stack = currentStack();
-        coverUnusedSquares(graphics, left, top, stack);
+        int percent = ToolXp.percent(stack);
+        int filled = percent * 160 / 100;
+        if (filled > 0) {
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, left + 8, top + 107, 0, 228, filled, 5, 256, 256);
+        }
+        Identifier widgets = GuiTheme.gui("widgets");
+        graphics.blit(RenderPipelines.GUI_TEXTURED, widgets, left + 160, top + 4, GuiTheme.dark() ? 12 : 0, 0, 12, 12, 256, 256);
         for (var renderable : this.renderables) {
             renderable.extractRenderState(graphics, mouseX, mouseY, partialTick);
         }
@@ -404,15 +410,12 @@ public class ToolSettingsScreen extends Screen {
         if (!(stack.getItem() instanceof TieredTool tool)) {
             return;
         }
-        graphics.text(this.font, stack.getHoverName(), left + 12, top + 8, 0xFF2A2A32, false);
-        int percent = ToolXp.percent(stack);
-        int filled = percent * 64 / 100;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath("adaptivetools", "textures/gui/hud_energy_bar.png"), left + 12, top + 22, 0.0F, 0.0F, 64, 10, 256, 256);
-        if (filled > 0) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath("adaptivetools", "textures/gui/hud_energy_bar.png"), left + 12, top + 22, 0.0F, 16.0F, filled, 10, 256, 256);
-        }
+        int color = GuiTheme.text();
+        graphics.text(this.font, stack.getHoverName(), left + 8, top + 6, color, false);
         int level = ToolXp.levelFor(stack.getOrDefault(ModComponents.TOOL_PROGRESS.get(), ToolProgress.fresh()).xp());
-        graphics.text(this.font, Component.literal("Lv " + level + "  " + percent + "%  " + ToolXp.unspent(stack) + "/" + ToolXp.earned(stack)), left + 80, top + 23, 0xFFE8E8E8, false);
+        graphics.text(this.font, Component.literal(ToolXp.unspent(stack) + " pts"), left + 118, top + 21, color, false);
+        graphics.text(this.font, Component.literal("Void"), left + 115, top + 37, color, false);
+        graphics.text(this.font, Component.literal("Lv " + level + "  " + percent + "%"), left + 8, top + 116, color, false);
         if (mouseX >= left + 12 && mouseX <= left + 160 && mouseY >= top + 20 && mouseY <= top + 34) {
             graphics.text(this.font, Component.literal(capLabel(tool) == null ? "Points" : capLabel(tool)), mouseX + 8, mouseY - 10, 0xFFE8E8E8, true);
         }

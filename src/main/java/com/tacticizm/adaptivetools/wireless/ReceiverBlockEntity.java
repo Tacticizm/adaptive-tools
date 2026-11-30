@@ -21,6 +21,20 @@ import com.tacticizm.adaptivetools.ModBlocks;
 
 /** Sits against a machine and delivers one channel to that face. */
 public class ReceiverBlockEntity extends BlockEntity implements MenuProvider, MachineInventory {
+    public enum PowerMode {
+        OUT,
+        IN,
+        AUTO;
+
+        public PowerMode next() {
+            return values()[Math.floorMod(ordinal() + 1, values().length)];
+        }
+
+        public static PowerMode byOrdinal(int ordinal) {
+            return values()[Math.floorMod(ordinal, values().length)];
+        }
+    }
+
     public enum LinkMode {
         OFF,
         SEND,
@@ -41,6 +55,9 @@ public class ReceiverBlockEntity extends BlockEntity implements MenuProvider, Ma
     private boolean fluidModule;
     private LinkMode itemMode = LinkMode.OFF;
     private LinkMode fluidMode = LinkMode.OFF;
+    private PowerMode powerMode = PowerMode.OUT;
+    private boolean darkUi = true;
+    private String channelName = "";
     public int lastMoved;
 
     public ReceiverBlockEntity(BlockPos pos, BlockState state) {
@@ -81,6 +98,33 @@ public class ReceiverBlockEntity extends BlockEntity implements MenuProvider, Ma
 
     public LinkMode itemMode() {
         return itemModule ? itemMode : LinkMode.OFF;
+    }
+
+    public PowerMode powerMode() {
+        return powerMode;
+    }
+
+    public void cyclePower() {
+        powerMode = powerMode.next();
+        setChanged();
+    }
+
+    public boolean darkUi() {
+        return darkUi;
+    }
+
+    public void toggleTheme() {
+        darkUi = !darkUi;
+        setChanged();
+    }
+
+    public String channelName() {
+        return channelName == null ? "" : channelName;
+    }
+
+    public void nameChannel(String name) {
+        channelName = name == null ? "" : name;
+        setChanged();
     }
 
     public LinkMode fluidMode() {
@@ -195,6 +239,9 @@ public class ReceiverBlockEntity extends BlockEntity implements MenuProvider, Ma
         output.putBoolean("item_module", itemModule);
         output.putBoolean("fluid_module", fluidModule);
         output.putInt("item_mode", itemMode.ordinal());
+        output.putInt("power_mode", powerMode.ordinal());
+        output.putBoolean("dark_ui", darkUi);
+        output.putString("channel_name", channelName == null ? "" : channelName);
         output.putInt("fluid_mode", fluidMode.ordinal());
     }
 
@@ -206,6 +253,9 @@ public class ReceiverBlockEntity extends BlockEntity implements MenuProvider, Ma
         itemModule = input.getBooleanOr("item_module", false);
         fluidModule = input.getBooleanOr("fluid_module", false);
         itemMode = LinkMode.byOrdinal(input.getIntOr("item_mode", 0));
+        powerMode = PowerMode.byOrdinal(input.getIntOr("power_mode", 0));
+        darkUi = input.getBooleanOr("dark_ui", true);
+        channelName = input.getString("channel_name").orElse("");
         fluidMode = LinkMode.byOrdinal(input.getIntOr("fluid_mode", 0));
     }
 

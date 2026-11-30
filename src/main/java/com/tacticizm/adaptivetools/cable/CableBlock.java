@@ -38,7 +38,15 @@ public class CableBlock extends BaseEntityBlock implements Wrenchable {
     public static final BooleanProperty WEST = BooleanProperty.create("west");
     public static final BooleanProperty EAST = BooleanProperty.create("east");
     public static final EnumProperty<CableAppearance> MODULES = EnumProperty.create("modules", CableAppearance.class);
+    /** True when that side meets a non-cable block, so the connector plate is shown. */
+    public static final BooleanProperty DOWN_BLOCK = BooleanProperty.create("down_block");
+    public static final BooleanProperty UP_BLOCK = BooleanProperty.create("up_block");
+    public static final BooleanProperty NORTH_BLOCK = BooleanProperty.create("north_block");
+    public static final BooleanProperty SOUTH_BLOCK = BooleanProperty.create("south_block");
+    public static final BooleanProperty WEST_BLOCK = BooleanProperty.create("west_block");
+    public static final BooleanProperty EAST_BLOCK = BooleanProperty.create("east_block");
     private static final BooleanProperty[] CONNECTED = {DOWN, UP, NORTH, SOUTH, WEST, EAST};
+    private static final BooleanProperty[] PLATES = {DOWN_BLOCK, UP_BLOCK, NORTH_BLOCK, SOUTH_BLOCK, WEST_BLOCK, EAST_BLOCK};
     private static final VoxelShape[] SHAPES = buildShapes();
 
     private final CableTier tier;
@@ -53,6 +61,12 @@ public class CableBlock extends BaseEntityBlock implements Wrenchable {
                 .setValue(SOUTH, false)
                 .setValue(WEST, false)
                 .setValue(EAST, false)
+                .setValue(DOWN_BLOCK, false)
+                .setValue(UP_BLOCK, false)
+                .setValue(NORTH_BLOCK, false)
+                .setValue(SOUTH_BLOCK, false)
+                .setValue(WEST_BLOCK, false)
+                .setValue(EAST_BLOCK, false)
                 .setValue(MODULES, CableAppearance.OFF));
     }
 
@@ -75,7 +89,10 @@ public class CableBlock extends BaseEntityBlock implements Wrenchable {
         CableBlockEntity cable = level.getBlockEntity(pos) instanceof CableBlockEntity found ? found : null;
         BlockState next = state.setValue(MODULES, CableAppearance.of(cable));
         for (Direction direction : Direction.values()) {
-            next = next.setValue(CONNECTED[direction.ordinal()], connects(level, pos, direction, cable));
+            boolean joined = connects(level, pos, direction, cable);
+            next = next.setValue(CONNECTED[direction.ordinal()], joined);
+            BlockState neighbor = level.getBlockState(pos.relative(direction));
+            next = next.setValue(PLATES[direction.ordinal()], joined && !(neighbor.getBlock() instanceof CableBlock));
         }
         return next;
     }
@@ -87,7 +104,7 @@ public class CableBlock extends BaseEntityBlock implements Wrenchable {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(DOWN, UP, NORTH, SOUTH, WEST, EAST, MODULES);
+        builder.add(DOWN, UP, NORTH, SOUTH, WEST, EAST, DOWN_BLOCK, UP_BLOCK, NORTH_BLOCK, SOUTH_BLOCK, WEST_BLOCK, EAST_BLOCK, MODULES);
     }
 
     @Override

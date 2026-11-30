@@ -16,8 +16,6 @@ import com.tacticizm.adaptivetools.ToolSettings;
 
 /** Small energy readout, drawn only while the Flux chest is gliding or the Ender chest is flying. */
 public final class FlightHud {
-    private static final Identifier BAR = Identifier.fromNamespaceAndPath("adaptivetools", "textures/gui/hud_energy_bar.png");
-
     private FlightHud() {}
 
     public static void onRender(RenderGuiEvent.Post event) {
@@ -38,17 +36,17 @@ public final class FlightHud {
         }
         int capacity = armor.tier().energyCapacity();
         int stored = ModEnergy.getStored(chest);
-        int percent = capacity <= 0 ? 0 : stored * 100 / capacity;
         int width = minecraft.getWindow().getGuiScaledWidth();
         int height = minecraft.getWindow().getGuiScaledHeight();
-        int x = width / 2 - 32;
+        int x = width / 2 - 41;
         int y = height - 54;
         GuiGraphicsExtractor graphics = event.getGuiGraphics();
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BAR, x, y, 0.0F, 0.0F, 64, 10, 256, 256);
-        int fill = capacity <= 0 ? 0 : stored * 64 / capacity;
+        Identifier bar = GuiTheme.gui("hud_energy_bar");
+        graphics.blit(RenderPipelines.GUI_TEXTURED, bar, x, y, 0.0F, 0.0F, 82, 7, 256, 256);
+        int fill = capacity <= 0 ? 0 : stored * 80 / capacity;
         if (fill > 0) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, BAR, x, y, 0.0F, 16.0F, fill, 10, 256, 256);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, bar, x + 1, y + 1, 0.0F, 8.0F, fill, 5, 256, 256);
         }
-        graphics.text(minecraft.font, Component.literal(percent + "%"), x + 66, y + 1, 0xFFE8E8E8, true);
+        graphics.text(minecraft.font, Component.literal(com.tacticizm.adaptivetools.EnergyText.fe(stored)), x + 86, y, GuiTheme.text(), false);
     }
 }

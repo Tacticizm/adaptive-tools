@@ -50,6 +50,11 @@ public record ToolSettings(
     public static final int FIELD_HOTBAR = 1 << 21;
     public static final int FIELD_MAIN = 1 << 22;
     public static final int FIELD_ARMOR = 1 << 23;
+    public static final int VOID_FILTER = 1 << 24;
+    public static final int SHEAR_DROPS = 1 << 25;
+    public static final int GROWER_TRIM = 1 << 26;
+    public static final int TACK_REMOVAL = 1 << 27;
+    public static final int AREA_SHEAR = 1 << 28;
 
     private static final Codec<ToolSettings> COMPACT = RecordCodecBuilder.create(instance -> instance.group(
             Codec.INT.fieldOf("flags").forGetter(ToolSettings::flags),
@@ -140,6 +145,11 @@ public record ToolSettings(
     public boolean fieldHotbar() { return has(FIELD_HOTBAR); }
     public boolean fieldMain() { return has(FIELD_MAIN); }
     public boolean fieldArmor() { return has(FIELD_ARMOR); }
+    public boolean voidFilter() { return has(VOID_FILTER); }
+    public boolean shearDrops() { return has(SHEAR_DROPS); }
+    public boolean growerTrim() { return has(GROWER_TRIM); }
+    public boolean tackRemoval() { return has(TACK_REMOVAL); }
+    public boolean areaShear() { return has(AREA_SHEAR); }
     public boolean enabled(int bit) { return has(bit); }
 
     public int effectiveSide(ToolTier tier) {

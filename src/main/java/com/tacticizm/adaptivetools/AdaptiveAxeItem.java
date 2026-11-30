@@ -4,6 +4,7 @@ import java.util.List;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -31,25 +32,12 @@ public class AdaptiveAxeItem extends AdaptiveToolItem {
 
     @Override
     public InteractionResult useOn(UseOnContext context) {
-        Level level = context.getLevel();
-        BlockPos pos = context.getClickedPos();
-        BlockState state = level.getBlockState(pos);
-        BlockState stripped = state.getToolModifiedState(context, ItemAbilities.AXE_STRIP, false);
-        if (stripped == null) {
-            return InteractionResult.PASS;
-        }
-        Player player = context.getPlayer();
-        ItemStack stack = context.getItemInHand();
-        if (player != null && !ToolBilling.canAfford(stack, player, tier, false)) {
-            return InteractionResult.FAIL;
-        }
-        if (!level.isClientSide()) {
-            level.setBlock(pos, stripped, 11);
-            if (player != null) {
-                ToolBilling.pay(stack, player, tier, false);
-            }
-        }
-        return InteractionResult.SUCCESS;
+        return AxeShearing.useOn(this, context);
+    }
+
+    @Override
+    public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
+        return AxeShearing.mob(this, stack, player, target, hand);
     }
 
     @Override

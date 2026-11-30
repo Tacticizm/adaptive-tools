@@ -26,7 +26,9 @@ public final class ChannelDirectory extends SavedData {
             Codec.INT.fieldOf("kind").forGetter(Saved::kind),
             Codec.STRING.fieldOf("owner").forGetter(Saved::owner),
             Codec.STRING.fieldOf("owner_name").forGetter(Saved::ownerName),
-            Codec.STRING.listOf().fieldOf("permitted").forGetter(Saved::permitted)
+            Codec.STRING.listOf().fieldOf("permitted").forGetter(Saved::permitted),
+            Codec.LONG.optionalFieldOf("energy", 0L).forGetter(Saved::energy),
+            Codec.BOOL.optionalFieldOf("open", false).forGetter(Saved::open)
     ).apply(instance, Saved::new));
 
     public static final Codec<ChannelDirectory> CODEC = SAVED_CODEC.listOf().xmap(ChannelDirectory::from, ChannelDirectory::toSaved);
@@ -44,6 +46,10 @@ public final class ChannelDirectory extends SavedData {
     }
 
     public WirelessChannel create(ServerPlayer owner, String name, ChannelKind kind) {
+        return create(owner, name, kind, false);
+    }
+
+    public WirelessChannel create(ServerPlayer owner, String name, ChannelKind kind, boolean open) {
         String trimmed = name == null ? "" : name.trim();
         if (trimmed.isEmpty()) {
             trimmed = "Channel";
@@ -52,9 +58,18 @@ public final class ChannelDirectory extends SavedData {
             trimmed = trimmed.substring(0, 32);
         }
         WirelessChannel channel = new WirelessChannel(UUID.randomUUID(), trimmed, kind, owner.getUUID(), owner.getName().getString());
+        channel.open = open;
         channels.put(channel.id, channel);
         setDirty();
         return channel;
+    }
+
+    public void storeEnergy(WirelessChannel channel, long energy) {
+        if (channel == null) {
+            return;
+        }
+        channel.energy = Math.max(0L, energy);
+        setDirty();
     }
 
     public WirelessChannel get(UUID id) {
@@ -99,6 +114,8 @@ public final class ChannelDirectory extends SavedData {
         ChannelDirectory directory = new ChannelDirectory();
         for (Saved row : saved) {
             WirelessChannel channel = new WirelessChannel(UUID.fromString(row.id), row.name, ChannelKind.byOrdinal(row.kind), UUID.fromString(row.owner), row.ownerName);
+            channel.energy = row.energy;
+            channel.open = row.open;
             for (String permitted : row.permitted) {
                 channel.permitted.add(UUID.fromString(permitted));
             }
@@ -114,10 +131,10 @@ public final class ChannelDirectory extends SavedData {
             for (UUID id : channel.permitted) {
                 permitted.add(id.toString());
             }
-            saved.add(new Saved(channel.id.toString(), channel.name, channel.kind.ordinal(), channel.owner.toString(), channel.ownerName, permitted));
+            saved.add(new Saved(channel.id.toString(), channel.name, channel.kind.ordinal(), channel.owner.toString(), channel.ownerName, permitted, channel.energy, channel.open));
         }
         return saved;
     }
 
-    private record Saved(String id, String name, int kind, String owner, String ownerName, List<String> permitted) {}
+    private record Saved(String id, String name, int kind, String owner, String ownerName, List<String> permitted, long energy, boolean open) {}
 }

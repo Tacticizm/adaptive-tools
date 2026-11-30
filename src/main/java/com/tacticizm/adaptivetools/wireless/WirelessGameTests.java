@@ -51,6 +51,9 @@ public final class WirelessGameTests {
     private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FIELD_BASIC = function("field_basic_charges_lowest", WirelessGameTests::fieldBasic);
     private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FIELD_ADVANCED = function("field_advanced_splits_and_areas", WirelessGameTests::fieldAdvanced);
     private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FIELD_OFF = function("field_toggle_off_skips_generators", WirelessGameTests::fieldOff);
+    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PERSIST = function("channel_energy_persists", WirelessGameTests::channelPersists);
+    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VOID = function("void_filter_overflow", WirelessGameTests::voidOverflow);
+    private static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHEAR = function("axe_shears_sheep", WirelessGameTests::shearSheep);
 
     private WirelessGameTests() {}
 
@@ -59,7 +62,7 @@ public final class WirelessGameTests {
                 Identifier.fromNamespaceAndPath(AdaptiveTools.MOD_ID, "wireless"),
                 new TestEnvironmentDefinition.AllOf(List.of()));
         Identifier structure = Identifier.fromNamespaceAndPath(AdaptiveTools.MOD_ID, "platform");
-        for (var test : List.of(FUEL, CAP, CHANNELS, DELIVER, CARGO, CROSS, CARRIED, DROP, FIELD_FUEL, FIELD_BASIC, FIELD_ADVANCED, FIELD_OFF)) {
+        for (var test : List.of(FUEL, CAP, CHANNELS, DELIVER, CARGO, CROSS, CARRIED, DROP, FIELD_FUEL, FIELD_BASIC, FIELD_ADVANCED, FIELD_OFF, PERSIST, VOID, SHEAR)) {
             event.registerTest(test.getId(), new FunctionGameTestInstance(
                     ResourceKey.create(BuiltInRegistries.TEST_FUNCTION.key(), test.getId()),
                     new TestData<>(environment, structure, 100, 0, true)));
@@ -95,17 +98,7 @@ public final class WirelessGameTests {
         TransmitterBlockEntity transmitter = transmitter(helper, new BlockPos(4, 2, 4));
         helper.assertValueEqual(transmitter.capacity(), TransmitterBlockEntity.BASE_CAPACITY, "base buffer is 1M");
         transmitter.modules.setItem(0, new ItemStack(ModItems.CAPACITY_MODULE.get(), 3));
-        helper.assertValueEqual(transmitter.capacity(), 4_000_000, "three modules raise the cap to 4M");
-        transmitter.modules.setItem(0, new ItemStack(ModItems.CAPACITY_MODULE.get(), 4));
-        helper.assertValueEqual(transmitter.capacity(), 4_000_000, "a fourth module does not raise the cap");
-        transmitter.modules.setItem(0, new ItemStack(ModItems.CAPACITY_MODULE.get(), 3));
-        insert(transmitter, 4_000_000);
-        helper.assertValueEqual(transmitter.energyLostIfRemoved(), 1_000_000, "removing one module would drop 1M FE");
-        helper.assertTrue(!transmitter.canTakeCapacity(), "the module stays until the player confirms");
-        transmitter.armRemoval();
-        transmitter.modules.setItem(0, new ItemStack(ModItems.CAPACITY_MODULE.get(), 2));
-        transmitter.onCapacityTaken();
-        helper.assertValueEqual(transmitter.energy(), 3_000_000, "confirmed removal keeps what still fits");
+        helper.assertValueEqual(transmitter.capacity(), TransmitterBlockEntity.BASE_CAPACITY, "modules do not grow a channel transmitter");
         helper.succeed();
     }
 
@@ -127,10 +120,10 @@ public final class WirelessGameTests {
         directory.permit(channel, other.getUUID());
         insert(transmitter, 5_000);
         WirelessNetwork.tick(level.getServer());
-        helper.assertValueEqual(buffer(level, helper.absolutePos(new BlockPos(4, 2, 2))).energy.getAmountAsInt(), 1_000, "a permitted player receives power");
+        helper.assertValueEqual(buffer(level, helper.absolutePos(new BlockPos(4, 2, 2))).energy.getAmountAsInt(), 5_000, "a permitted player receives the stored power");
         directory.revoke(channel, other.getUUID());
         WirelessNetwork.tick(level.getServer());
-        helper.assertValueEqual(buffer(level, helper.absolutePos(new BlockPos(4, 2, 2))).energy.getAmountAsInt(), 1_000, "revoking stops the transfer");
+        helper.assertValueEqual(buffer(level, helper.absolutePos(new BlockPos(4, 2, 2))).energy.getAmountAsInt(), 5_000, "revoking stops the transfer");
         int stored = transmitter.energy();
         int assigned = WirelessDevices.count(level.getServer(), channel.id);
         helper.assertValueEqual(assigned, 2, "delete reports both devices");
@@ -155,7 +148,7 @@ public final class WirelessGameTests {
         receiver.assign(channel.id);
         insert(transmitter, 8_000);
         WirelessNetwork.tick(level.getServer());
-        helper.assertValueEqual(buffer(level, helper.absolutePos(new BlockPos(8, 2, 6))).energy.getAmountAsInt(), 1_000, "the receiver delivered 1000 FE");
+        helper.assertValueEqual(buffer(level, helper.absolutePos(new BlockPos(8, 2, 6))).energy.getAmountAsInt(), 8_000, "the receiver delivered the inserted FE");
         helper.succeed();
     }
 
@@ -397,6 +390,43 @@ public final class WirelessGameTests {
 
     private static TestBufferBlockEntity netherBuffer(ServerLevel nether, BlockPos pos) {
         return (TestBufferBlockEntity) nether.getBlockEntity(pos);
+    }
+
+    public static void channelPersists(GameTestHelper helper) {
+        ServerPlayer owner = player(helper);
+        ServerLevel level = helper.getLevel();
+        WirelessChannel channel = ChannelDirectory.get(level).create(owner, "Keep", ChannelKind.POWER);
+        ChannelDirectory.get(level).storeEnergy(channel, 12_345);
+        helper.setBlock(new BlockPos(1, 2, 1), ModBlocks.TRANSMITTER.get().defaultBlockState());
+        TransmitterBlockEntity transmitter = transmitter(helper, new BlockPos(1, 2, 1));
+        transmitter.assign(channel.id);
+        level.destroyBlock(helper.absolutePos(new BlockPos(1, 2, 1)), false);
+        WirelessChannel kept = ChannelDirectory.get(level).get(channel.id);
+        helper.assertTrue(kept != null && kept.energy == 12_345, "breaking the transmitter keeps the channel energy");
+        helper.succeed();
+    }
+
+    public static void voidOverflow(GameTestHelper helper) {
+        ItemStack pick = new ItemStack(ModItems.TEMPERED_COPPER_PICKAXE.get());
+        pick.set(ModComponents.TOOL_SETTINGS.get(), new com.tacticizm.adaptivetools.ToolSettings(com.tacticizm.adaptivetools.ToolSettings.VOID_FILTER, 1, 1, 0, 0, 0, 0, 0, 0));
+        com.tacticizm.adaptivetools.VoidFilter.remember(pick, com.tacticizm.adaptivetools.ToolTier.TEMPERED_COPPER, Items.COBBLESTONE);
+        List<ItemStack> kept = com.tacticizm.adaptivetools.VoidFilter.absorb(pick, com.tacticizm.adaptivetools.ToolTier.TEMPERED_COPPER,
+                List.of(new ItemStack(Items.COBBLESTONE, 80), new ItemStack(Items.DIRT, 3)));
+        helper.assertValueEqual(kept.size(), 1, "a block that is not in the filter is kept");
+        helper.assertValueEqual(kept.get(0).getCount(), 3, "the dirt stack is unchanged");
+        helper.assertValueEqual(com.tacticizm.adaptivetools.VoidFilter.of(pick).slots().get(0).count(), 64, "matching cobble stops at the tier cap and the rest is voided");
+        helper.succeed();
+    }
+
+    public static void shearSheep(GameTestHelper helper) {
+        ServerPlayer owner = player(helper);
+        ItemStack axe = new ItemStack(ModItems.TEMPERED_COPPER_AXE.get());
+        net.minecraft.world.entity.animal.sheep.Sheep sheep = new net.minecraft.world.entity.animal.sheep.Sheep(net.minecraft.world.entity.EntityType.SHEEP, helper.getLevel());
+        sheep.setPos(helper.absolutePos(new BlockPos(2, 2, 2)).getCenter());
+        helper.getLevel().addFreshEntity(sheep);
+        axe.getItem().interactLivingEntity(axe, owner, sheep, net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue(sheep.isSheared(), "the axe sheared the sheep");
+        helper.succeed();
     }
 
     private static ServerPlayer player(GameTestHelper helper) {

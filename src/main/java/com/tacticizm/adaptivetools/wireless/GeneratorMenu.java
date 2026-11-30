@@ -11,12 +11,13 @@ import com.tacticizm.adaptivetools.ModBlocks;
 
 public class GeneratorMenu extends AbstractContainerMenu {
     private final GeneratorBlockEntity generator;
-    private final SimpleContainerData data = new SimpleContainerData(2);
+    public static final int THEME = 1;
+    private final SimpleContainerData data = new SimpleContainerData(5);
 
     public GeneratorMenu(int id, Inventory inventory, GeneratorBlockEntity generator) {
         super(ModBlocks.GENERATOR_MENU.get(), id);
         this.generator = generator;
-        addSlot(new Slot(generator.fuel, 0, 37, 23));
+        addSlot(new Slot(generator.fuel, 0, 56, 53));
         addPlayerSlots(inventory);
         addDataSlots(data);
     }
@@ -40,10 +41,25 @@ public class GeneratorMenu extends AbstractContainerMenu {
         return data.get(1);
     }
 
+    public int burn() {
+        return data.get(2);
+    }
+
+    public int burnTotal() {
+        return data.get(3);
+    }
+
+    public boolean dark() {
+        return data.get(4) != 0;
+    }
+
     @Override
     public void broadcastChanges() {
         data.set(0, generator == null ? 0 : generator.energy());
         data.set(1, GeneratorBlockEntity.CAPACITY);
+        data.set(2, generator == null ? 0 : generator.burnTime());
+        data.set(3, generator == null ? 0 : Math.max(1, generator.burnTotal()));
+        data.set(4, generator != null && generator.darkUi() ? 1 : 0);
         super.broadcastChanges();
     }
 
@@ -51,6 +67,15 @@ public class GeneratorMenu extends AbstractContainerMenu {
     public boolean stillValid(Player player) {
         return generator != null && !generator.isRemoved()
                 && player.distanceToSqr(generator.getBlockPos().getX() + 0.5, generator.getBlockPos().getY() + 0.5, generator.getBlockPos().getZ() + 0.5) <= 64.0;
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (id == THEME && generator != null) {
+            generator.toggleTheme();
+            return true;
+        }
+        return false;
     }
 
     @Override

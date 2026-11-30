@@ -1,8 +1,8 @@
 package com.tacticizm.adaptivetools.client;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -12,71 +12,85 @@ import net.minecraft.world.entity.player.Inventory;
 import com.tacticizm.adaptivetools.cable.CableMenu;
 import com.tacticizm.adaptivetools.cable.TransferMode;
 
-/** Config screen drawn on the approved cable_config.png. */
+/** Six side buttons. Click a side to select it, then click it again to cycle In, Out, and None. */
 public class CableScreen extends AbstractContainerScreen<CableMenu> {
-    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("adaptivetools", "textures/gui/cable_config.png");
+    private static final int[][] SIDES = {{41, 66}, {41, 18}, {41, 42}, {89, 42}, {17, 42}, {65, 42}};
 
     public CableScreen(CableMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, 256, 256);
+        super(menu, inventory, title, 126, 106);
     }
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        // Filter rows are not a player inventory, so the stock "Inventory" line is omitted.
+        int color = GuiTheme.text();
+        graphics.text(this.font, this.title, 8, 6, color, false);
+        graphics.text(this.font, Component.literal(face(menu.selected())), 8, 92, color, false);
     }
 
     @Override
-    protected void init() {
-        super.init();
-        for (int i = 0; i < 6; i++) {
-            addRenderableWidget(button(12 + i * 28, 24, 24, 16, Component.literal(faceLabel(Direction.from3DDataValue(i))), i));
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
+        if (event.x() >= leftPos + 110 && event.x() < leftPos + 122 && event.y() >= topPos + 4 && event.y() < topPos + 16) {
+            GuiTheme.toggle();
+            return true;
         }
-        addRenderableWidget(button(12, 57, 18, 16, Component.literal("P"), CableMenu.POWER_INSTALL));
-        addRenderableWidget(button(12, 87, 18, 16, Component.literal("I"), CableMenu.ITEM_INSTALL));
-        addRenderableWidget(button(40, 87, 32, 16, Component.literal("Off"), CableMenu.ITEM_MODE_BASE));
-        addRenderableWidget(button(76, 87, 32, 16, Component.literal("Out"), CableMenu.ITEM_MODE_BASE + 1));
-        addRenderableWidget(button(112, 87, 32, 16, Component.literal("In"), CableMenu.ITEM_MODE_BASE + 2));
-        addRenderableWidget(button(12, 117, 18, 16, Component.literal("F"), CableMenu.FLUID_INSTALL));
-        addRenderableWidget(button(40, 117, 32, 16, Component.literal("Off"), CableMenu.FLUID_MODE_BASE));
-        addRenderableWidget(button(76, 117, 32, 16, Component.literal("Out"), CableMenu.FLUID_MODE_BASE + 1));
-        addRenderableWidget(button(112, 117, 32, 16, Component.literal("In"), CableMenu.FLUID_MODE_BASE + 2));
-        addRenderableWidget(button(160, 87, 42, 16, Component.literal("Rate+"), CableMenu.RATE_ADD));
-        addRenderableWidget(button(204, 87, 42, 16, Component.literal("Rate-"), CableMenu.RATE_REMOVE));
-        addRenderableWidget(button(160, 117, 22, 16, Component.literal("I-"), CableMenu.ITEM_PRIORITY_DOWN));
-        addRenderableWidget(button(184, 117, 22, 16, Component.literal("I+"), CableMenu.ITEM_PRIORITY_UP));
-        addRenderableWidget(button(208, 117, 22, 16, Component.literal("F-"), CableMenu.FLUID_PRIORITY_DOWN));
-        addRenderableWidget(button(232, 117, 22, 16, Component.literal("F+"), CableMenu.FLUID_PRIORITY_UP));
-        addRenderableWidget(button(160, 57, 86, 16, Component.literal("Reset"), CableMenu.RESET));
+        for (int i = 0; i < SIDES.length; i++) {
+            int x = leftPos + SIDES[i][0];
+            int y = topPos + SIDES[i][1];
+            if (event.x() >= x && event.x() < x + 20 && event.y() >= y && event.y() < y + 20) {
+                click(i);
+                return true;
+            }
+        }
+        return super.mouseClicked(event, doubled);
+    }
+
+    private void click(int face) {
+        if (this.minecraft == null || this.minecraft.gameMode == null) {
+            return;
+        }
+        if (menu.selected() != Direction.from3DDataValue(face)) {
+            this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, face);
+            return;
+        }
+        int next = switch (menu.itemMode()) {
+            case DISABLED -> 1;
+            case SEND -> 2;
+            case RECEIVE -> 0;
+        };
+        this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, CableMenu.ITEM_MODE_BASE + next);
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        // The game already blurs once before this method. A second blur crashes the screen.
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos, 0.0F, 0.0F, 256, 256, 256, 256);
-        for (var renderable : this.renderables) {
-            renderable.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        Identifier texture = GuiTheme.gui("cable_config");
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, this.leftPos, this.topPos, 0.0F, 0.0F, 126, 106, 256, 256);
+        for (int i = 0; i < SIDES.length; i++) {
+            boolean selected = menu.selected() == Direction.from3DDataValue(i);
+            int buttonU = selected ? 172 : 128;
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, this.leftPos + SIDES[i][0], this.topPos + SIDES[i][1], buttonU, 0, 20, 20, 256, 256);
+            int stateU = selected ? stateU() : 176;
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, this.leftPos + SIDES[i][0] + 4, this.topPos + SIDES[i][1] + 4, stateU, 22, 13, 13, 256, 256);
         }
-        this.extractContents(graphics, mouseX, mouseY, partialTick);
-        CableMenu menu = this.menu;
-        String face = faceLabel(menu.selected()) + (menu.disconnected() ? "  disconnected" : "");
-        graphics.text(this.font, Component.literal(face), this.leftPos + 12, this.topPos + 6, 0xFF2A2A32, false);
-        graphics.text(this.font, Component.literal(menu.power() ? "Power on" : "Power off"), this.leftPos + 78, this.topPos + 61, 0xFF3A2A10, false);
-        graphics.text(this.font, Component.literal("Items " + label(menu.itemMode()) + "  p" + menu.itemPriority()), this.leftPos + 12, this.topPos + 148, 0xFF204020, false);
-        graphics.text(this.font, Component.literal("Fluids " + label(menu.fluidMode()) + "  p" + menu.fluidPriority() + "  rate " + menu.rateModules() + "/2"), this.leftPos + 12, this.topPos + 240, 0xFF203050, false);
-        if (menu.resetArmed()) {
-            graphics.text(this.font, Component.literal("Click Reset again"), this.leftPos + 160, this.topPos + 46, 0xFF8A2010, false);
-        }
+        Identifier widgets = GuiTheme.gui("widgets");
+        graphics.blit(RenderPipelines.GUI_TEXTURED, widgets, this.leftPos + 110, this.topPos + 4, GuiTheme.dark() ? 12 : 0, 0, 12, 12, 256, 256);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 
-    private Button button(int x, int y, int width, int height, Component label, int id) {
-        return Button.builder(label, ignored -> {
-            if (this.minecraft != null && this.minecraft.gameMode != null) {
-                this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, id);
-            }
-        }).bounds(this.leftPos + x, this.topPos + y, width, height).build();
+    private int stateU() {
+        if (menu.disconnected()) {
+            return 176;
+        }
+        if (menu.power() && menu.itemMode() == TransferMode.DISABLED) {
+            return 160;
+        }
+        return switch (menu.itemMode()) {
+            case SEND -> 144;
+            case RECEIVE -> 128;
+            case DISABLED -> 176;
+        };
     }
 
-    private static String faceLabel(Direction direction) {
+    private static String face(Direction direction) {
         return switch (direction) {
             case DOWN -> "Down";
             case UP -> "Up";
@@ -84,14 +98,6 @@ public class CableScreen extends AbstractContainerScreen<CableMenu> {
             case SOUTH -> "South";
             case WEST -> "West";
             case EAST -> "East";
-        };
-    }
-
-    private static String label(TransferMode mode) {
-        return switch (mode) {
-            case DISABLED -> "off";
-            case SEND -> "send";
-            case RECEIVE -> "receive";
         };
     }
 }

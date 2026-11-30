@@ -10,49 +10,64 @@ import net.minecraft.world.entity.player.Inventory;
 
 import com.tacticizm.adaptivetools.wireless.FieldGeneratorMenu;
 
-/** Field generator UI drawn on the base generator background. There is no separate sheet. */
+/** Field generator screen: range, energy bar, and power. Theme follows the player's client preference. */
 public class FieldGeneratorScreen extends AbstractContainerScreen<FieldGeneratorMenu> {
-    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("adaptivetools", "textures/gui/container/base_generator.png");
-
     public FieldGeneratorScreen(FieldGeneratorMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, 176, 176);
-        // The sheet's label row is just above the player slots, which start at y=84.
+        super(menu, inventory, title, 176, 166);
         this.inventoryLabelY = 72;
     }
 
     @Override
-    protected void init() {
-        super.init();
-        addRenderableWidget(Button.builder(Component.literal(menu.on() ? "On" : "Off"), button -> click(FieldGeneratorMenu.TOGGLE))
-                .bounds(this.leftPos + 150, this.topPos + 22, 18, 16).build());
-        if (menu.advanced()) {
-            addRenderableWidget(Button.builder(Component.literal(menu.hotbar() ? "H" : "h"), button -> click(FieldGeneratorMenu.HOTBAR))
-                    .bounds(this.leftPos + 80, this.topPos + 40, 18, 16).build());
-            addRenderableWidget(Button.builder(Component.literal(menu.main() ? "M" : "m"), button -> click(FieldGeneratorMenu.MAIN))
-                    .bounds(this.leftPos + 100, this.topPos + 40, 18, 16).build());
-            addRenderableWidget(Button.builder(Component.literal(menu.armorArea() ? "A" : "a"), button -> click(FieldGeneratorMenu.ARMOR))
-                    .bounds(this.leftPos + 120, this.topPos + 40, 18, 16).build());
-        }
+    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        int color = GuiTheme.text();
+        graphics.text(this.font, this.title, 8, 6, color, false);
+        graphics.text(this.font, Component.literal("Inventory"), 8, 72, color, false);
+        graphics.text(this.font, Component.literal(com.tacticizm.adaptivetools.EnergyText.perTick(menu.rate())), 28, 22, color, false);
+        graphics.text(this.font, Component.literal(com.tacticizm.adaptivetools.EnergyText.fe(menu.energy()) + " / " + com.tacticizm.adaptivetools.EnergyText.fe(menu.capacity())), 8, 56, color, false);
     }
 
-    private void click(int id) {
+    @Override
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubled) {
+        if (hit(event, 160, 4, 12, 12)) {
+            GuiTheme.toggle();
+            return true;
+        }
+        if (hit(event, 7, 18, 16, 16) && menu.advanced()) {
+            return press(FieldGeneratorMenu.HOTBAR);
+        }
+        if (hit(event, 73, 18, 16, 16) && menu.advanced()) {
+            return press(FieldGeneratorMenu.MAIN);
+        }
+        if (hit(event, 149, 16, 20, 20)) {
+            return press(FieldGeneratorMenu.TOGGLE);
+        }
+        return super.mouseClicked(event, doubled);
+    }
+
+    private boolean hit(net.minecraft.client.input.MouseButtonEvent event, int x, int y, int w, int h) {
+        return event.x() >= leftPos + x && event.x() < leftPos + x + w && event.y() >= topPos + y && event.y() < topPos + y + h;
+    }
+
+    private boolean press(int id) {
         if (this.minecraft != null && this.minecraft.gameMode != null) {
             this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, id);
         }
-        rebuildWidgets();
+        return true;
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos, 0.0F, 0.0F, 176, 176, 256, 256);
-        for (var renderable : this.renderables) {
-            renderable.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        Identifier texture = GuiTheme.container("field_generator");
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, this.leftPos, this.topPos, 0.0F, 0.0F, 176, 166, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, this.leftPos + 7, this.topPos + 18, 176, 0, 16, 16, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, this.leftPos + 73, this.topPos + 18, 176, 18, 16, 16, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, this.leftPos + 149, this.topPos + 16, 176, menu.on() ? 58 : 36, 20, 20, 256, 256);
+        int width = menu.capacity() <= 0 ? 0 : (int) (160L * menu.energy() / menu.capacity());
+        if (width > 0) {
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, this.leftPos + 8, this.topPos + 41, 0, 168, width, 12, 256, 256);
         }
-        this.extractContents(graphics, mouseX, mouseY, partialTick);
-        graphics.text(this.font, this.title, this.leftPos + 8, this.topPos + 6, 0xFF2A2A32, false);
-        if (mouseX >= this.leftPos + 62 && mouseX <= this.leftPos + 74 && mouseY >= this.topPos + 20 && mouseY <= this.topPos + 72) {
-            graphics.text(this.font, Component.literal(menu.energy() + " / " + menu.capacity() + " FE"), this.leftPos + 80, this.topPos + 24, 0xFFE8E8E8, true);
-            graphics.text(this.font, Component.literal(menu.rate() + " FE/t"), this.leftPos + 80, this.topPos + 36, 0xFFE8E8E8, true);
-        }
+        Identifier widgets = GuiTheme.gui("widgets");
+        graphics.blit(RenderPipelines.GUI_TEXTURED, widgets, this.leftPos + 160, this.topPos + 4, GuiTheme.dark() ? 12 : 0, 0, 12, 12, 256, 256);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 }

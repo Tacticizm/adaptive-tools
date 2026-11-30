@@ -23,13 +23,14 @@ import com.tacticizm.adaptivetools.AdaptiveTools;
 public final class WirelessMessages {
     private WirelessMessages() {}
 
-    public record CreateChannelPayload(String name, int kind, BlockPos pos, boolean carried) implements CustomPacketPayload {
+    public record CreateChannelPayload(String name, int kind, BlockPos pos, boolean carried, boolean open) implements CustomPacketPayload {
         public static final Type<CreateChannelPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(AdaptiveTools.MOD_ID, "create_channel"));
         public static final StreamCodec<RegistryFriendlyByteBuf, CreateChannelPayload> STREAM = StreamCodec.composite(
                 ByteBufCodecs.STRING_UTF8, CreateChannelPayload::name,
                 ByteBufCodecs.VAR_INT, CreateChannelPayload::kind,
                 BlockPos.STREAM_CODEC, CreateChannelPayload::pos,
                 ByteBufCodecs.BOOL, CreateChannelPayload::carried,
+                ByteBufCodecs.BOOL, CreateChannelPayload::open,
                 CreateChannelPayload::new);
 
         @Override
@@ -93,7 +94,7 @@ public final class WirelessMessages {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("4");
+        PayloadRegistrar registrar = event.registrar("5");
         registrar.playToServer(CreateChannelPayload.TYPE, CreateChannelPayload.STREAM, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) {
                 create(player, payload);
@@ -146,14 +147,30 @@ public final class WirelessMessages {
             if (!channel.allows(player.getUUID())) {
                 continue;
             }
-            body.append(channel.id).append('|').append(channel.name.replace('|', ' ')).append('|').append(channel.ownerName.replace('|', ' ')).append('|').append(channel.kind.ordinal()).append('\n');
+            int gates = 0;
+            for (ReceiverBlockEntity receiver : WirelessDevices.RECEIVERS) {
+                if (channel.id.equals(receiver.channelId()) && !receiver.isRemoved()) {
+                    gates++;
+                }
+            }
+            int machines = 0;
+            for (TransmitterBlockEntity transmitter : WirelessDevices.TRANSMITTERS) {
+                if (channel.id.equals(transmitter.channelId()) && !transmitter.isRemoved()) {
+                    machines++;
+                }
+            }
+            body.append(channel.id).append('|').append(channel.name.replace('|', ' ')).append('|')
+                    .append(channel.ownerName.replace('|', ' ')).append('|').append(channel.kind.ordinal()).append('|')
+                    .append(channel.energy).append('|').append((long) machines * TransmitterBlockEntity.BASE_CAPACITY).append('|')
+                    .append(channel.inThisTick).append('|').append(channel.outThisTick).append('|')
+                    .append(gates).append('|').append(channel.open ? 1 : 0).append('\n');
         }
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new ChannelDumpPayload(body.toString()));
     }
 
     private static void create(ServerPlayer player, CreateChannelPayload payload) {
         ChannelDirectory directory = ChannelDirectory.get(player.level());
-        WirelessChannel channel = directory.create(player, payload.name(), ChannelKind.byOrdinal(payload.kind()));
+        WirelessChannel channel = directory.create(player, payload.name(), ChannelKind.byOrdinal(payload.kind()), payload.open());
         if (payload.carried()) {
             ItemStack stack = player.getItemInHand(InteractionHand.MAIN_HAND);
             if (!(stack.getItem() instanceof CarriedReceiverItem)) {
@@ -167,6 +184,7 @@ public final class WirelessMessages {
             transmitter.setOwner(player.getUUID());
         } else if (player.level().getBlockEntity(payload.pos()) instanceof ReceiverBlockEntity receiver && channel.allows(player.getUUID())) {
             receiver.assign(channel.id);
+            receiver.nameChannel(channel.name);
         }
         sendList(player, payload.pos(), payload.carried());
     }
@@ -188,6 +206,7 @@ public final class WirelessMessages {
             transmitter.assign(id);
         } else if (player.level().getBlockEntity(payload.pos()) instanceof ReceiverBlockEntity receiver) {
             receiver.assign(id);
+            receiver.nameChannel(channel == null ? "" : channel.name);
         }
     }
 
