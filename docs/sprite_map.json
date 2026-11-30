@@ -1,0 +1,1925 @@
+{
+ "mod_id": "adaptivetools",
+ "texture_size": [
+  256,
+  256
+ ],
+ "note": "Coordinates identical for _dark and _light. Rects are x,y,w,h. Slots: top-left of 16x16 item area (frame at -1,-1).",
+ "files": {
+  "container/base_generator": {
+   "dark": "assets/adaptivetools/textures/gui/container/base_generator_dark.png",
+   "light": "assets/adaptivetools/textures/gui/container/base_generator_light.png",
+   "sprites": {
+    "panel": {
+     "x": 0,
+     "y": 0,
+     "w": 176,
+     "h": 166
+    },
+    "flame_burn": {
+     "x": 176,
+     "y": 0,
+     "w": 14,
+     "h": 14,
+     "note": "lit flame; draw bottom N rows at flame_area"
+    },
+    "energy_fill_v": {
+     "x": 192,
+     "y": 0,
+     "w": 16,
+     "h": 52,
+     "note": "fill for energy_gauge_interior"
+    }
+   },
+   "regions": {
+    "mode_toggle_suggested": {
+     "x": 160,
+     "y": 4,
+     "w": 12,
+     "h": 12,
+     "note": "suggested spot for the widgets mode toggle (sun/moon)"
+    },
+    "flame_area": {
+     "x": 56,
+     "y": 36,
+     "w": 14,
+     "h": 14,
+     "note": "blit flame_burn here, crop from top (vanilla furnace)"
+    },
+    "status_screen": {
+     "x": 76,
+     "y": 16,
+     "w": 70,
+     "h": 54
+    },
+    "energy_gauge_frame": {
+     "x": 150,
+     "y": 16,
+     "w": 18,
+     "h": 54
+    },
+    "energy_gauge_interior": {
+     "x": 151,
+     "y": 17,
+     "w": 16,
+     "h": 52,
+     "note": "blit energy_fill_v here, crop from top (fill grows upward)"
+    },
+    "player_inventory": {
+     "x": 7,
+     "y": 83,
+     "w": 162,
+     "h": 54
+    },
+    "hotbar": {
+     "x": 7,
+     "y": 141,
+     "w": 162,
+     "h": 18
+    }
+   },
+   "text_areas": {
+    "title": {
+     "x": 8,
+     "y": 6,
+     "w": 148,
+     "h": 8,
+     "note": "code-drawn screen title"
+    },
+    "inventory_label": {
+     "x": 8,
+     "y": 72,
+     "w": 80,
+     "h": 8
+    },
+    "status_line_0": {
+     "x": 79,
+     "y": 19,
+     "w": 64,
+     "h": 8
+    },
+    "status_line_1": {
+     "x": 79,
+     "y": 29,
+     "w": 64,
+     "h": 8
+    },
+    "status_line_2": {
+     "x": 79,
+     "y": 39,
+     "w": 64,
+     "h": 8
+    },
+    "status_line_3": {
+     "x": 79,
+     "y": 49,
+     "w": 64,
+     "h": 8
+    },
+    "status_line_4": {
+     "x": 79,
+     "y": 59,
+     "w": 64,
+     "h": 8
+    }
+   },
+   "slots": {
+    "fuel": [
+     56,
+     53
+    ],
+    "inv_0": [
+     8,
+     84
+    ],
+    "inv_1": [
+     26,
+     84
+    ],
+    "inv_2": [
+     44,
+     84
+    ],
+    "inv_3": [
+     62,
+     84
+    ],
+    "inv_4": [
+     80,
+     84
+    ],
+    "inv_5": [
+     98,
+     84
+    ],
+    "inv_6": [
+     116,
+     84
+    ],
+    "inv_7": [
+     134,
+     84
+    ],
+    "inv_8": [
+     152,
+     84
+    ],
+    "inv_9": [
+     8,
+     102
+    ],
+    "inv_10": [
+     26,
+     102
+    ],
+    "inv_11": [
+     44,
+     102
+    ],
+    "inv_12": [
+     62,
+     102
+    ],
+    "inv_13": [
+     80,
+     102
+    ],
+    "inv_14": [
+     98,
+     102
+    ],
+    "inv_15": [
+     116,
+     102
+    ],
+    "inv_16": [
+     134,
+     102
+    ],
+    "inv_17": [
+     152,
+     102
+    ],
+    "inv_18": [
+     8,
+     120
+    ],
+    "inv_19": [
+     26,
+     120
+    ],
+    "inv_20": [
+     44,
+     120
+    ],
+    "inv_21": [
+     62,
+     120
+    ],
+    "inv_22": [
+     80,
+     120
+    ],
+    "inv_23": [
+     98,
+     120
+    ],
+    "inv_24": [
+     116,
+     120
+    ],
+    "inv_25": [
+     134,
+     120
+    ],
+    "inv_26": [
+     152,
+     120
+    ],
+    "hotbar_0": [
+     8,
+     142
+    ],
+    "hotbar_1": [
+     26,
+     142
+    ],
+    "hotbar_2": [
+     44,
+     142
+    ],
+    "hotbar_3": [
+     62,
+     142
+    ],
+    "hotbar_4": [
+     80,
+     142
+    ],
+    "hotbar_5": [
+     98,
+     142
+    ],
+    "hotbar_6": [
+     116,
+     142
+    ],
+    "hotbar_7": [
+     134,
+     142
+    ],
+    "hotbar_8": [
+     152,
+     142
+    ]
+   }
+  },
+  "container/wireless_energy_transmitter": {
+   "dark": "assets/adaptivetools/textures/gui/container/wireless_energy_transmitter_dark.png",
+   "light": "assets/adaptivetools/textures/gui/container/wireless_energy_transmitter_light.png",
+   "sprites": {
+    "panel": {
+     "x": 0,
+     "y": 0,
+     "w": 176,
+     "h": 166
+    },
+    "energy_fill_h": {
+     "x": 0,
+     "y": 168,
+     "w": 160,
+     "h": 12
+    }
+   },
+   "regions": {
+    "mode_toggle_suggested": {
+     "x": 160,
+     "y": 4,
+     "w": 12,
+     "h": 12,
+     "note": "suggested spot for the widgets mode toggle (sun/moon)"
+    },
+    "energy_bar_frame": {
+     "x": 7,
+     "y": 16,
+     "w": 162,
+     "h": 14
+    },
+    "energy_bar_interior": {
+     "x": 8,
+     "y": 17,
+     "w": 160,
+     "h": 12,
+     "note": "blit energy_fill_h here, crop from right (fill grows left->right)"
+    },
+    "status_area": {
+     "x": 7,
+     "y": 32,
+     "w": 162,
+     "h": 38
+    },
+    "player_inventory": {
+     "x": 7,
+     "y": 83,
+     "w": 162,
+     "h": 54
+    },
+    "hotbar": {
+     "x": 7,
+     "y": 141,
+     "w": 162,
+     "h": 18
+    }
+   },
+   "text_areas": {
+    "title": {
+     "x": 8,
+     "y": 6,
+     "w": 148,
+     "h": 8,
+     "note": "code-drawn screen title"
+    },
+    "inventory_label": {
+     "x": 8,
+     "y": 72,
+     "w": 80,
+     "h": 8
+    },
+    "status_line_0": {
+     "x": 10,
+     "y": 34,
+     "w": 156,
+     "h": 8
+    },
+    "status_line_1": {
+     "x": 10,
+     "y": 43,
+     "w": 156,
+     "h": 8
+    },
+    "status_line_2": {
+     "x": 10,
+     "y": 52,
+     "w": 156,
+     "h": 8
+    },
+    "status_line_3": {
+     "x": 10,
+     "y": 61,
+     "w": 156,
+     "h": 8
+    }
+   },
+   "slots": {
+    "inv_0": [
+     8,
+     84
+    ],
+    "inv_1": [
+     26,
+     84
+    ],
+    "inv_2": [
+     44,
+     84
+    ],
+    "inv_3": [
+     62,
+     84
+    ],
+    "inv_4": [
+     80,
+     84
+    ],
+    "inv_5": [
+     98,
+     84
+    ],
+    "inv_6": [
+     116,
+     84
+    ],
+    "inv_7": [
+     134,
+     84
+    ],
+    "inv_8": [
+     152,
+     84
+    ],
+    "inv_9": [
+     8,
+     102
+    ],
+    "inv_10": [
+     26,
+     102
+    ],
+    "inv_11": [
+     44,
+     102
+    ],
+    "inv_12": [
+     62,
+     102
+    ],
+    "inv_13": [
+     80,
+     102
+    ],
+    "inv_14": [
+     98,
+     102
+    ],
+    "inv_15": [
+     116,
+     102
+    ],
+    "inv_16": [
+     134,
+     102
+    ],
+    "inv_17": [
+     152,
+     102
+    ],
+    "inv_18": [
+     8,
+     120
+    ],
+    "inv_19": [
+     26,
+     120
+    ],
+    "inv_20": [
+     44,
+     120
+    ],
+    "inv_21": [
+     62,
+     120
+    ],
+    "inv_22": [
+     80,
+     120
+    ],
+    "inv_23": [
+     98,
+     120
+    ],
+    "inv_24": [
+     116,
+     120
+    ],
+    "inv_25": [
+     134,
+     120
+    ],
+    "inv_26": [
+     152,
+     120
+    ],
+    "hotbar_0": [
+     8,
+     142
+    ],
+    "hotbar_1": [
+     26,
+     142
+    ],
+    "hotbar_2": [
+     44,
+     142
+    ],
+    "hotbar_3": [
+     62,
+     142
+    ],
+    "hotbar_4": [
+     80,
+     142
+    ],
+    "hotbar_5": [
+     98,
+     142
+    ],
+    "hotbar_6": [
+     116,
+     142
+    ],
+    "hotbar_7": [
+     134,
+     142
+    ],
+    "hotbar_8": [
+     152,
+     142
+    ]
+   }
+  },
+  "container/wireless_energy_transmitter_channels": {
+   "dark": "assets/adaptivetools/textures/gui/container/wireless_energy_transmitter_channels_dark.png",
+   "light": "assets/adaptivetools/textures/gui/container/wireless_energy_transmitter_channels_light.png",
+   "sprites": {
+    "panel": {
+     "x": 0,
+     "y": 0,
+     "w": 176,
+     "h": 182
+    },
+    "row_normal": {
+     "x": 0,
+     "y": 184,
+     "w": 144,
+     "h": 22
+    },
+    "row_hover": {
+     "x": 0,
+     "y": 206,
+     "w": 144,
+     "h": 22
+    },
+    "row_selected": {
+     "x": 0,
+     "y": 228,
+     "w": 144,
+     "h": 22
+    },
+    "scroll_handle": {
+     "x": 176,
+     "y": 0,
+     "w": 12,
+     "h": 15
+    },
+    "scroll_handle_hover": {
+     "x": 190,
+     "y": 0,
+     "w": 12,
+     "h": 15
+    },
+    "scroll_handle_disabled": {
+     "x": 204,
+     "y": 0,
+     "w": 12,
+     "h": 15
+    },
+    "small_bar_empty": {
+     "x": 176,
+     "y": 20,
+     "w": 60,
+     "h": 6
+    },
+    "small_bar_fill": {
+     "x": 176,
+     "y": 28,
+     "w": 58,
+     "h": 4,
+     "note": "draw at small bar +1,+1; crop from right"
+    }
+   },
+   "regions": {
+    "mode_toggle_suggested": {
+     "x": 160,
+     "y": 4,
+     "w": 12,
+     "h": 12,
+     "note": "suggested spot for the widgets mode toggle (sun/moon)"
+    },
+    "list_frame": {
+     "x": 7,
+     "y": 17,
+     "w": 146,
+     "h": 134
+    },
+    "list_interior": {
+     "x": 8,
+     "y": 18,
+     "w": 144,
+     "h": 132,
+     "note": "6 rows x 22px; row i at (8, 18+22*i)"
+    },
+    "row_0": {
+     "x": 8,
+     "y": 18,
+     "w": 144,
+     "h": 22
+    },
+    "row_1": {
+     "x": 8,
+     "y": 40,
+     "w": 144,
+     "h": 22
+    },
+    "row_2": {
+     "x": 8,
+     "y": 62,
+     "w": 144,
+     "h": 22
+    },
+    "row_3": {
+     "x": 8,
+     "y": 84,
+     "w": 144,
+     "h": 22
+    },
+    "row_4": {
+     "x": 8,
+     "y": 106,
+     "w": 144,
+     "h": 22
+    },
+    "row_5": {
+     "x": 8,
+     "y": 128,
+     "w": 144,
+     "h": 22
+    },
+    "scroll_track": {
+     "x": 155,
+     "y": 17,
+     "w": 14,
+     "h": 134
+    },
+    "scroll_handle_travel": {
+     "x": 156,
+     "y": 18,
+     "w": 12,
+     "h": 132,
+     "note": "handle x=156, y from 18 to 135"
+    },
+    "button_left_suggested": {
+     "x": 7,
+     "y": 155,
+     "w": 80,
+     "h": 20,
+     "note": "widgets button (e.g. New / Select)"
+    },
+    "button_right_suggested": {
+     "x": 89,
+     "y": 155,
+     "w": 80,
+     "h": 20,
+     "note": "widgets button (e.g. Back)"
+    },
+    "row_small_bar (relative to row)": {
+     "x": 5,
+     "y": 13,
+     "w": 60,
+     "h": 6,
+     "note": "blit small_bar_empty, then small_bar_fill at +1,+1"
+    }
+   },
+   "text_areas": {
+    "title": {
+     "x": 8,
+     "y": 6,
+     "w": 148,
+     "h": 8,
+     "note": "code-drawn screen title"
+    },
+    "row_name (relative to row)": {
+     "x": 5,
+     "y": 3,
+     "w": 134,
+     "h": 8,
+     "note": "relative to row origin"
+    },
+    "row_status (relative to row)": {
+     "x": 70,
+     "y": 12,
+     "w": 70,
+     "h": 8,
+     "note": "relative to row origin"
+    }
+   },
+   "slots": {}
+  },
+  "container/wireless_energy_transmitter_create_channel": {
+   "dark": "assets/adaptivetools/textures/gui/container/wireless_energy_transmitter_create_channel_dark.png",
+   "light": "assets/adaptivetools/textures/gui/container/wireless_energy_transmitter_create_channel_light.png",
+   "sprites": {
+    "panel": {
+     "x": 0,
+     "y": 0,
+     "w": 176,
+     "h": 98
+    },
+    "button_normal": {
+     "x": 0,
+     "y": 100,
+     "w": 78,
+     "h": 20
+    },
+    "button_hover": {
+     "x": 0,
+     "y": 122,
+     "w": 78,
+     "h": 20
+    },
+    "button_disabled": {
+     "x": 0,
+     "y": 144,
+     "w": 78,
+     "h": 20
+    },
+    "name_field_focused": {
+     "x": 0,
+     "y": 166,
+     "w": 162,
+     "h": 16,
+     "note": "draw over name_field when focused"
+    },
+    "toggle_private": {
+     "x": 176,
+     "y": 0,
+     "w": 20,
+     "h": 20
+    },
+    "toggle_private_hover": {
+     "x": 198,
+     "y": 0,
+     "w": 20,
+     "h": 20
+    },
+    "toggle_public": {
+     "x": 176,
+     "y": 22,
+     "w": 20,
+     "h": 20
+    },
+    "toggle_public_hover": {
+     "x": 198,
+     "y": 22,
+     "w": 20,
+     "h": 20
+    },
+    "icon_create": {
+     "x": 176,
+     "y": 44,
+     "w": 10,
+     "h": 9,
+     "note": "optional icon, check"
+    },
+    "icon_cancel": {
+     "x": 188,
+     "y": 44,
+     "w": 10,
+     "h": 10,
+     "note": "optional icon, X"
+    },
+    "icon_create_disabled": {
+     "x": 202,
+     "y": 44,
+     "w": 9,
+     "h": 8
+    }
+   },
+   "regions": {
+    "mode_toggle_suggested": {
+     "x": 160,
+     "y": 4,
+     "w": 12,
+     "h": 12,
+     "note": "suggested spot for the widgets mode toggle (sun/moon)"
+    },
+    "name_field": {
+     "x": 7,
+     "y": 18,
+     "w": 162,
+     "h": 16
+    },
+    "toggle_pos": {
+     "x": 7,
+     "y": 40,
+     "w": 20,
+     "h": 20,
+     "note": "blit toggle_private / toggle_public here"
+    },
+    "create_button_pos": {
+     "x": 7,
+     "y": 70,
+     "w": 78,
+     "h": 20
+    },
+    "cancel_button_pos": {
+     "x": 91,
+     "y": 70,
+     "w": 78,
+     "h": 20
+    }
+   },
+   "text_areas": {
+    "title": {
+     "x": 8,
+     "y": 6,
+     "w": 148,
+     "h": 8,
+     "note": "code-drawn screen title"
+    },
+    "name_field_text": {
+     "x": 11,
+     "y": 22,
+     "w": 154,
+     "h": 8
+    },
+    "toggle_label": {
+     "x": 31,
+     "y": 46,
+     "w": 138,
+     "h": 8
+    },
+    "create_label": {
+     "x": 9,
+     "y": 76,
+     "w": 74,
+     "h": 8,
+     "note": "centered in button"
+    },
+    "cancel_label": {
+     "x": 93,
+     "y": 76,
+     "w": 74,
+     "h": 8,
+     "note": "centered in button"
+    }
+   },
+   "slots": {}
+  },
+  "container/machine_receiver": {
+   "dark": "assets/adaptivetools/textures/gui/container/machine_receiver_dark.png",
+   "light": "assets/adaptivetools/textures/gui/container/machine_receiver_light.png",
+   "sprites": {
+    "panel": {
+     "x": 0,
+     "y": 0,
+     "w": 176,
+     "h": 88
+    },
+    "arrow_left": {
+     "x": 176,
+     "y": 0,
+     "w": 12,
+     "h": 16
+    },
+    "arrow_left_hover": {
+     "x": 190,
+     "y": 0,
+     "w": 12,
+     "h": 16
+    },
+    "arrow_right": {
+     "x": 204,
+     "y": 0,
+     "w": 12,
+     "h": 16
+    },
+    "arrow_right_hover": {
+     "x": 218,
+     "y": 0,
+     "w": 12,
+     "h": 16
+    },
+    "mode_in": {
+     "x": 176,
+     "y": 18,
+     "w": 20,
+     "h": 20
+    },
+    "mode_in_hover": {
+     "x": 198,
+     "y": 18,
+     "w": 20,
+     "h": 20
+    },
+    "mode_out": {
+     "x": 176,
+     "y": 40,
+     "w": 20,
+     "h": 20
+    },
+    "mode_out_hover": {
+     "x": 198,
+     "y": 40,
+     "w": 20,
+     "h": 20
+    },
+    "mode_auto": {
+     "x": 176,
+     "y": 62,
+     "w": 20,
+     "h": 20
+    },
+    "mode_auto_hover": {
+     "x": 198,
+     "y": 62,
+     "w": 20,
+     "h": 20
+    }
+   },
+   "regions": {
+    "mode_toggle_suggested": {
+     "x": 160,
+     "y": 4,
+     "w": 12,
+     "h": 12,
+     "note": "suggested spot for the widgets mode toggle (sun/moon)"
+    },
+    "arrow_left_pos": {
+     "x": 7,
+     "y": 18,
+     "w": 12,
+     "h": 16
+    },
+    "arrow_right_pos": {
+     "x": 157,
+     "y": 18,
+     "w": 12,
+     "h": 16
+    },
+    "channel_field": {
+     "x": 21,
+     "y": 18,
+     "w": 134,
+     "h": 16
+    },
+    "speed_field": {
+     "x": 7,
+     "y": 38,
+     "w": 162,
+     "h": 14
+    },
+    "mode_button_pos": {
+     "x": 149,
+     "y": 58,
+     "w": 20,
+     "h": 20
+    }
+   },
+   "text_areas": {
+    "title": {
+     "x": 8,
+     "y": 6,
+     "w": 148,
+     "h": 8,
+     "note": "code-drawn screen title"
+    },
+    "channel_name": {
+     "x": 25,
+     "y": 22,
+     "w": 126,
+     "h": 8
+    },
+    "speed_line": {
+     "x": 10,
+     "y": 41,
+     "w": 156,
+     "h": 8
+    },
+    "mode_label": {
+     "x": 8,
+     "y": 64,
+     "w": 136,
+     "h": 8
+    }
+   },
+   "slots": {}
+  },
+  "container/field_generator": {
+   "dark": "assets/adaptivetools/textures/gui/container/field_generator_dark.png",
+   "light": "assets/adaptivetools/textures/gui/container/field_generator_light.png",
+   "sprites": {
+    "panel": {
+     "x": 0,
+     "y": 0,
+     "w": 176,
+     "h": 166
+    },
+    "minus": {
+     "x": 176,
+     "y": 0,
+     "w": 16,
+     "h": 16
+    },
+    "minus_hover": {
+     "x": 194,
+     "y": 0,
+     "w": 16,
+     "h": 16
+    },
+    "plus": {
+     "x": 176,
+     "y": 18,
+     "w": 16,
+     "h": 16
+    },
+    "plus_hover": {
+     "x": 194,
+     "y": 18,
+     "w": 16,
+     "h": 16
+    },
+    "power_off": {
+     "x": 176,
+     "y": 36,
+     "w": 20,
+     "h": 20
+    },
+    "power_off_hover": {
+     "x": 198,
+     "y": 36,
+     "w": 20,
+     "h": 20
+    },
+    "power_on": {
+     "x": 176,
+     "y": 58,
+     "w": 20,
+     "h": 20
+    },
+    "power_on_hover": {
+     "x": 198,
+     "y": 58,
+     "w": 20,
+     "h": 20
+    },
+    "energy_fill_h": {
+     "x": 0,
+     "y": 168,
+     "w": 160,
+     "h": 12
+    }
+   },
+   "regions": {
+    "mode_toggle_suggested": {
+     "x": 160,
+     "y": 4,
+     "w": 12,
+     "h": 12,
+     "note": "suggested spot for the widgets mode toggle (sun/moon)"
+    },
+    "minus_pos": {
+     "x": 7,
+     "y": 18,
+     "w": 16,
+     "h": 16
+    },
+    "plus_pos": {
+     "x": 73,
+     "y": 18,
+     "w": 16,
+     "h": 16
+    },
+    "range_readout": {
+     "x": 25,
+     "y": 18,
+     "w": 46,
+     "h": 16
+    },
+    "power_button_pos": {
+     "x": 149,
+     "y": 16,
+     "w": 20,
+     "h": 20
+    },
+    "energy_bar_frame": {
+     "x": 7,
+     "y": 40,
+     "w": 162,
+     "h": 14
+    },
+    "energy_bar_interior": {
+     "x": 8,
+     "y": 41,
+     "w": 160,
+     "h": 12,
+     "note": "blit energy_fill_h, crop from right"
+    },
+    "player_inventory": {
+     "x": 7,
+     "y": 83,
+     "w": 162,
+     "h": 54
+    },
+    "hotbar": {
+     "x": 7,
+     "y": 141,
+     "w": 162,
+     "h": 18
+    }
+   },
+   "text_areas": {
+    "title": {
+     "x": 8,
+     "y": 6,
+     "w": 148,
+     "h": 8,
+     "note": "code-drawn screen title"
+    },
+    "inventory_label": {
+     "x": 8,
+     "y": 72,
+     "w": 80,
+     "h": 8
+    },
+    "range_value": {
+     "x": 28,
+     "y": 22,
+     "w": 40,
+     "h": 8
+    },
+    "range_label": {
+     "x": 93,
+     "y": 22,
+     "w": 52,
+     "h": 8
+    },
+    "status_line": {
+     "x": 8,
+     "y": 58,
+     "w": 160,
+     "h": 8
+    }
+   },
+   "slots": {
+    "inv_0": [
+     8,
+     84
+    ],
+    "inv_1": [
+     26,
+     84
+    ],
+    "inv_2": [
+     44,
+     84
+    ],
+    "inv_3": [
+     62,
+     84
+    ],
+    "inv_4": [
+     80,
+     84
+    ],
+    "inv_5": [
+     98,
+     84
+    ],
+    "inv_6": [
+     116,
+     84
+    ],
+    "inv_7": [
+     134,
+     84
+    ],
+    "inv_8": [
+     152,
+     84
+    ],
+    "inv_9": [
+     8,
+     102
+    ],
+    "inv_10": [
+     26,
+     102
+    ],
+    "inv_11": [
+     44,
+     102
+    ],
+    "inv_12": [
+     62,
+     102
+    ],
+    "inv_13": [
+     80,
+     102
+    ],
+    "inv_14": [
+     98,
+     102
+    ],
+    "inv_15": [
+     116,
+     102
+    ],
+    "inv_16": [
+     134,
+     102
+    ],
+    "inv_17": [
+     152,
+     102
+    ],
+    "inv_18": [
+     8,
+     120
+    ],
+    "inv_19": [
+     26,
+     120
+    ],
+    "inv_20": [
+     44,
+     120
+    ],
+    "inv_21": [
+     62,
+     120
+    ],
+    "inv_22": [
+     80,
+     120
+    ],
+    "inv_23": [
+     98,
+     120
+    ],
+    "inv_24": [
+     116,
+     120
+    ],
+    "inv_25": [
+     134,
+     120
+    ],
+    "inv_26": [
+     152,
+     120
+    ],
+    "hotbar_0": [
+     8,
+     142
+    ],
+    "hotbar_1": [
+     26,
+     142
+    ],
+    "hotbar_2": [
+     44,
+     142
+    ],
+    "hotbar_3": [
+     62,
+     142
+    ],
+    "hotbar_4": [
+     80,
+     142
+    ],
+    "hotbar_5": [
+     98,
+     142
+    ],
+    "hotbar_6": [
+     116,
+     142
+    ],
+    "hotbar_7": [
+     134,
+     142
+    ],
+    "hotbar_8": [
+     152,
+     142
+    ]
+   }
+  },
+  "cable_config": {
+   "dark": "assets/adaptivetools/textures/gui/cable_config_dark.png",
+   "light": "assets/adaptivetools/textures/gui/cable_config_light.png",
+   "sprites": {
+    "panel": {
+     "x": 0,
+     "y": 0,
+     "w": 126,
+     "h": 106
+    },
+    "side_button_normal": {
+     "x": 128,
+     "y": 0,
+     "w": 20,
+     "h": 20
+    },
+    "side_button_hover": {
+     "x": 150,
+     "y": 0,
+     "w": 20,
+     "h": 20
+    },
+    "side_button_selected": {
+     "x": 172,
+     "y": 0,
+     "w": 20,
+     "h": 20
+    },
+    "state_in": {
+     "x": 128,
+     "y": 22,
+     "w": 13,
+     "h": 13,
+     "note": "12x12 icon + 1px shadow; draw at button +4,+4"
+    },
+    "state_out": {
+     "x": 144,
+     "y": 22,
+     "w": 13,
+     "h": 13,
+     "note": "12x12 icon + 1px shadow; draw at button +4,+4"
+    },
+    "state_both": {
+     "x": 160,
+     "y": 22,
+     "w": 13,
+     "h": 13,
+     "note": "12x12 icon + 1px shadow; draw at button +4,+4"
+    },
+    "state_none": {
+     "x": 176,
+     "y": 22,
+     "w": 13,
+     "h": 13,
+     "note": "12x12 icon + 1px shadow; draw at button +4,+4"
+    }
+   },
+   "regions": {
+    "mode_toggle_suggested": {
+     "x": 110,
+     "y": 4,
+     "w": 12,
+     "h": 12,
+     "note": "suggested spot for the widgets mode toggle (sun/moon)"
+    },
+    "side_up_button": {
+     "x": 41,
+     "y": 18,
+     "w": 20,
+     "h": 20,
+     "note": "state icon at +4,+4"
+    },
+    "side_west_button": {
+     "x": 17,
+     "y": 42,
+     "w": 20,
+     "h": 20,
+     "note": "state icon at +4,+4"
+    },
+    "side_north_button": {
+     "x": 41,
+     "y": 42,
+     "w": 20,
+     "h": 20,
+     "note": "state icon at +4,+4"
+    },
+    "side_east_button": {
+     "x": 65,
+     "y": 42,
+     "w": 20,
+     "h": 20,
+     "note": "state icon at +4,+4"
+    },
+    "side_south_button": {
+     "x": 89,
+     "y": 42,
+     "w": 20,
+     "h": 20,
+     "note": "state icon at +4,+4"
+    },
+    "side_down_button": {
+     "x": 41,
+     "y": 66,
+     "w": 20,
+     "h": 20,
+     "note": "state icon at +4,+4"
+    }
+   },
+   "text_areas": {
+    "title": {
+     "x": 8,
+     "y": 6,
+     "w": 98,
+     "h": 8,
+     "note": "code-drawn screen title"
+    },
+    "legend_line": {
+     "x": 8,
+     "y": 92,
+     "w": 110,
+     "h": 8
+    }
+   },
+   "slots": {}
+  },
+  "tool_settings": {
+   "dark": "assets/adaptivetools/textures/gui/tool_settings_dark.png",
+   "light": "assets/adaptivetools/textures/gui/tool_settings_light.png",
+   "sprites": {
+    "panel": {
+     "x": 0,
+     "y": 0,
+     "w": 176,
+     "h": 210
+    },
+    "toggle_off": {
+     "x": 176,
+     "y": 0,
+     "w": 20,
+     "h": 10
+    },
+    "toggle_off_hover": {
+     "x": 198,
+     "y": 0,
+     "w": 20,
+     "h": 10
+    },
+    "toggle_on": {
+     "x": 176,
+     "y": 12,
+     "w": 20,
+     "h": 10
+    },
+    "toggle_on_hover": {
+     "x": 198,
+     "y": 12,
+     "w": 20,
+     "h": 10
+    },
+    "ability_row_hover": {
+     "x": 0,
+     "y": 212,
+     "w": 102,
+     "h": 14,
+     "note": "draw at ability_row_i; then toggle on top"
+    },
+    "xp_fill": {
+     "x": 0,
+     "y": 228,
+     "w": 160,
+     "h": 5
+    }
+   },
+   "regions": {
+    "mode_toggle_suggested": {
+     "x": 160,
+     "y": 4,
+     "w": 12,
+     "h": 12,
+     "note": "suggested spot for the widgets mode toggle (sun/moon)"
+    },
+    "ability_list_frame": {
+     "x": 7,
+     "y": 17,
+     "w": 104,
+     "h": 86
+    },
+    "ability_row_0": {
+     "x": 8,
+     "y": 18,
+     "w": 102,
+     "h": 14
+    },
+    "ability_toggle_0": {
+     "x": 87,
+     "y": 20,
+     "w": 20,
+     "h": 10
+    },
+    "ability_row_1": {
+     "x": 8,
+     "y": 32,
+     "w": 102,
+     "h": 14
+    },
+    "ability_toggle_1": {
+     "x": 87,
+     "y": 34,
+     "w": 20,
+     "h": 10
+    },
+    "ability_row_2": {
+     "x": 8,
+     "y": 46,
+     "w": 102,
+     "h": 14
+    },
+    "ability_toggle_2": {
+     "x": 87,
+     "y": 48,
+     "w": 20,
+     "h": 10
+    },
+    "ability_row_3": {
+     "x": 8,
+     "y": 60,
+     "w": 102,
+     "h": 14
+    },
+    "ability_toggle_3": {
+     "x": 87,
+     "y": 62,
+     "w": 20,
+     "h": 10
+    },
+    "ability_row_4": {
+     "x": 8,
+     "y": 74,
+     "w": 102,
+     "h": 14
+    },
+    "ability_toggle_4": {
+     "x": 87,
+     "y": 76,
+     "w": 20,
+     "h": 10
+    },
+    "ability_row_5": {
+     "x": 8,
+     "y": 88,
+     "w": 102,
+     "h": 14
+    },
+    "ability_toggle_5": {
+     "x": 87,
+     "y": 90,
+     "w": 20,
+     "h": 10
+    },
+    "points_box": {
+     "x": 115,
+     "y": 17,
+     "w": 54,
+     "h": 16
+    },
+    "void_filter_grid": {
+     "x": 115,
+     "y": 46,
+     "w": 54,
+     "h": 54
+    },
+    "xp_bar_frame": {
+     "x": 7,
+     "y": 106,
+     "w": 162,
+     "h": 7
+    },
+    "xp_bar_interior": {
+     "x": 8,
+     "y": 107,
+     "w": 160,
+     "h": 5,
+     "note": "blit xp_fill, crop from right"
+    },
+    "player_inventory": {
+     "x": 7,
+     "y": 127,
+     "w": 162,
+     "h": 54
+    },
+    "hotbar": {
+     "x": 7,
+     "y": 185,
+     "w": 162,
+     "h": 18
+    }
+   },
+   "text_areas": {
+    "title": {
+     "x": 8,
+     "y": 6,
+     "w": 148,
+     "h": 8,
+     "note": "code-drawn screen title"
+    },
+    "inventory_label": {
+     "x": 8,
+     "y": 116,
+     "w": 80,
+     "h": 8
+    },
+    "ability_name_0": {
+     "x": 11,
+     "y": 21,
+     "w": 74,
+     "h": 8
+    },
+    "ability_name_1": {
+     "x": 11,
+     "y": 35,
+     "w": 74,
+     "h": 8
+    },
+    "ability_name_2": {
+     "x": 11,
+     "y": 49,
+     "w": 74,
+     "h": 8
+    },
+    "ability_name_3": {
+     "x": 11,
+     "y": 63,
+     "w": 74,
+     "h": 8
+    },
+    "ability_name_4": {
+     "x": 11,
+     "y": 77,
+     "w": 74,
+     "h": 8
+    },
+    "ability_name_5": {
+     "x": 11,
+     "y": 91,
+     "w": 74,
+     "h": 8
+    },
+    "points_value": {
+     "x": 118,
+     "y": 21,
+     "w": 48,
+     "h": 8
+    },
+    "void_filter_label": {
+     "x": 115,
+     "y": 37,
+     "w": 54,
+     "h": 8
+    }
+   },
+   "slots": {
+    "void_filter_0": [
+     116,
+     47
+    ],
+    "void_filter_1": [
+     134,
+     47
+    ],
+    "void_filter_2": [
+     152,
+     47
+    ],
+    "void_filter_3": [
+     116,
+     65
+    ],
+    "void_filter_4": [
+     134,
+     65
+    ],
+    "void_filter_5": [
+     152,
+     65
+    ],
+    "void_filter_6": [
+     116,
+     83
+    ],
+    "void_filter_7": [
+     134,
+     83
+    ],
+    "void_filter_8": [
+     152,
+     83
+    ],
+    "inv_0": [
+     8,
+     128
+    ],
+    "inv_1": [
+     26,
+     128
+    ],
+    "inv_2": [
+     44,
+     128
+    ],
+    "inv_3": [
+     62,
+     128
+    ],
+    "inv_4": [
+     80,
+     128
+    ],
+    "inv_5": [
+     98,
+     128
+    ],
+    "inv_6": [
+     116,
+     128
+    ],
+    "inv_7": [
+     134,
+     128
+    ],
+    "inv_8": [
+     152,
+     128
+    ],
+    "inv_9": [
+     8,
+     146
+    ],
+    "inv_10": [
+     26,
+     146
+    ],
+    "inv_11": [
+     44,
+     146
+    ],
+    "inv_12": [
+     62,
+     146
+    ],
+    "inv_13": [
+     80,
+     146
+    ],
+    "inv_14": [
+     98,
+     146
+    ],
+    "inv_15": [
+     116,
+     146
+    ],
+    "inv_16": [
+     134,
+     146
+    ],
+    "inv_17": [
+     152,
+     146
+    ],
+    "inv_18": [
+     8,
+     164
+    ],
+    "inv_19": [
+     26,
+     164
+    ],
+    "inv_20": [
+     44,
+     164
+    ],
+    "inv_21": [
+     62,
+     164
+    ],
+    "inv_22": [
+     80,
+     164
+    ],
+    "inv_23": [
+     98,
+     164
+    ],
+    "inv_24": [
+     116,
+     164
+    ],
+    "inv_25": [
+     134,
+     164
+    ],
+    "inv_26": [
+     152,
+     164
+    ],
+    "hotbar_0": [
+     8,
+     186
+    ],
+    "hotbar_1": [
+     26,
+     186
+    ],
+    "hotbar_2": [
+     44,
+     186
+    ],
+    "hotbar_3": [
+     62,
+     186
+    ],
+    "hotbar_4": [
+     80,
+     186
+    ],
+    "hotbar_5": [
+     98,
+     186
+    ],
+    "hotbar_6": [
+     116,
+     186
+    ],
+    "hotbar_7": [
+     134,
+     186
+    ],
+    "hotbar_8": [
+     152,
+     186
+    ]
+   }
+  },
+  "hud_energy_bar": {
+   "dark": "assets/adaptivetools/textures/gui/hud_energy_bar_dark.png",
+   "light": "assets/adaptivetools/textures/gui/hud_energy_bar_light.png",
+   "sprites": {
+    "bar_empty": {
+     "x": 0,
+     "y": 0,
+     "w": 82,
+     "h": 7,
+     "note": "rounded 1px outline; interior (1,1,80,5)"
+    },
+    "bar_fill": {
+     "x": 0,
+     "y": 8,
+     "w": 80,
+     "h": 5,
+     "note": "draw at bar +1,+1; crop from right"
+    }
+   },
+   "regions": {
+    "bar_interior": {
+     "x": 1,
+     "y": 1,
+     "w": 80,
+     "h": 5
+    }
+   },
+   "text_areas": {},
+   "slots": {}
+  },
+  "widgets": {
+   "dark": "assets/adaptivetools/textures/gui/widgets_dark.png",
+   "light": "assets/adaptivetools/textures/gui/widgets_light.png",
+   "sprites": {
+    "mode_sun": {
+     "x": 0,
+     "y": 0,
+     "w": 12,
+     "h": 12
+    },
+    "mode_sun_hover": {
+     "x": 14,
+     "y": 0,
+     "w": 12,
+     "h": 12
+    },
+    "mode_moon": {
+     "x": 28,
+     "y": 0,
+     "w": 12,
+     "h": 12
+    },
+    "mode_moon_hover": {
+     "x": 42,
+     "y": 0,
+     "w": 12,
+     "h": 12
+    },
+    "button_normal": {
+     "x": 0,
+     "y": 14,
+     "w": 200,
+     "h": 20,
+     "note": "9-slice: 2px border"
+    },
+    "button_hover": {
+     "x": 0,
+     "y": 36,
+     "w": 200,
+     "h": 20,
+     "note": "9-slice: 2px border"
+    },
+    "button_disabled": {
+     "x": 0,
+     "y": 58,
+     "w": 200,
+     "h": 20,
+     "note": "9-slice: 2px border"
+    },
+    "slot_frame": {
+     "x": 0,
+     "y": 80,
+     "w": 18,
+     "h": 18,
+     "note": "item at +1,+1"
+    }
+   },
+   "regions": {},
+   "text_areas": {},
+   "slots": {}
+  }
+ }
+}
